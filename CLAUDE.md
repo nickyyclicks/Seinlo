@@ -4,7 +4,7 @@ Seinlo is an AI tool for Dutch marketing agencies and freelancers. Every morning
 
 ## Stack
 
-Next.js (App Router), plain CSS with the Seinlo design tokens, `lucide-react` icons. Fonts via `next/font/google`.
+Next.js (App Router), plain CSS with the Seinlo design tokens, `lucide-react` icons. Fonts bundled in `src/app/fonts` via `next/font/local`.
 
 ## Before building any UI
 

@@ -1,15 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Fonts are bundled in src/app/fonts so the build never needs to reach Google Fonts.
+const display = localFont({
+  src: "./fonts/BricolageGrotesque-latin.woff2",
+  weight: "400 600",
+  display: "swap",
   variable: "--font-display",
 });
-const sans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const sans = localFont({
+  src: "./fonts/InstrumentSans-latin.woff2",
+  weight: "400 600",
+  display: "swap",
   variable: "--font-sans",
 });
 

@@ -12,11 +12,11 @@ The website and the app are **light mode only**. Do not build a dark mode, a the
 
 ## Setup (Next.js App Router)
 
-1. Fonts through `next/font/google`, exposed as CSS variables:
+1. Fonts are bundled in `src/app/fonts` and loaded with `next/font/local` (Google Fonts at build time failed on Hostinger), exposed as CSS variables:
    ```ts
-   import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
-   const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400","500","600"], variable: "--font-display" });
-   const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400","500","600"], variable: "--font-sans" });
+   import localFont from "next/font/local";
+   const display = localFont({ src: "./fonts/BricolageGrotesque-latin.woff2", weight: "400 600", variable: "--font-display" });
+   const sans = localFont({ src: "./fonts/InstrumentSans-latin.woff2", weight: "400 600", variable: "--font-sans" });
    // <html lang="nl" className={`${display.variable} ${sans.variable}`}>
    ```
    Then remove the two `--font-*` lines from `tokens.css` (next/font sets them).
