@@ -83,7 +83,7 @@ Every signal type has its own shape and pastel, always shown with a word:
 | `sn-win` (`__amount`) | Win counter |
 | `sn-empty` (`__art`, `__title`, `__text`) | Empty states: say what will happen and when, plus one action |
 | `sn-section`, `sn-section__title` | Section heading row |
-| `sn-sidenav` (`__logo`, `__item[aria-current]`, `__count`, `__foot`) | Desktop app navigation |
+| `sn-sidenav` (`__logo`, `__item[aria-current]`, `__count`, `__foot`, `__agency`) | Desktop app navigation, with the agency and its plan at the bottom |
 | `sn-topbar` (`__logo`, `__links`, `__actions`) | Website header |
 | `sn-stats` > `sn-stat` (`__label`, `__value`, `__delta`) | Number tiles on the dashboard |
 | `sn-board` > `sn-board__col` (`__head`, `__card`, `__name`, `__meta`) | Pipeline: Nieuw, Benaderd, Gesprek, Gewonnen |

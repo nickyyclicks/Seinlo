@@ -11,28 +11,53 @@ const ITEMS = [
   { href: "/app/profiel", label: "Profiel", Icon: User },
 ];
 
-export function SideNav() {
+export type NavAgency = { name: string; initials: string; status: string };
+
+function useCurrent() {
   const path = usePathname();
+  return (href: string) => (path === href ? "page" : undefined);
+}
+
+export function SideNav({ agency }: { agency: NavAgency | null }) {
+  const current = useCurrent();
   return (
     <nav className="sn-sidenav" aria-label="App">
       <Link href="/app" className="sn-sidenav__logo" aria-label="Seinlo, naar Vandaag"><Logo /></Link>
       {ITEMS.map(({ href, label, Icon }) => (
-        <Link key={href} href={href} className="sn-sidenav__item" aria-current={path === href ? "page" : undefined}>
+        <Link key={href} href={href} className="sn-sidenav__item" aria-current={current(href)}>
           <Icon strokeWidth={2} aria-hidden="true" />
           {label}
         </Link>
       ))}
+      {agency && (
+        <Link href="/app/profiel" className="sn-sidenav__foot sn-sidenav__agency">
+          <span className="sn-avatar" aria-hidden="true">{agency.initials}</span>
+          <span className="sn-sidenav__agency-text">
+            <span className="sn-sidenav__agency-name">{agency.name}</span>
+            <span className="sn-sidenav__agency-status">{agency.status}</span>
+          </span>
+        </Link>
+      )}
     </nav>
   );
 }
 
+// On phones the side navigation is replaced by a small top line with the logo and a bottom bar.
+export function PhoneTop() {
+  return (
+    <div className="sn-app__phonetop">
+      <Link href="/app" className="sn-sidenav__logo" aria-label="Seinlo, naar Vandaag"><Logo /></Link>
+    </div>
+  );
+}
+
 export function TabBar() {
-  const path = usePathname();
+  const current = useCurrent();
   return (
     <div className="sn-app__tabbar">
       <nav className="sn-tabbar" aria-label="App">
         {ITEMS.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} className="sn-tab" aria-current={path === href ? "page" : undefined}>
+          <Link key={href} href={href} className="sn-tab" aria-current={current(href)}>
             <Icon strokeWidth={2} aria-hidden="true" />
             {label}
           </Link>

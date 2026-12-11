@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import { COMPANY_SIZES, PROVINCES, type AgencyProfile, type CompanySize, type Province, type ProfileInput } from "@/lib/agency-profile";
 import type { CheckedQuote } from "@/lib/ai/analyse-agency";
+import { SearchSentence } from "@/components/SearchSentence";
 import { analyseWebsite, saveProfile, type AnalyseState } from "./actions";
 
 type Done = Extract<AnalyseState, { status: "done" }>;
@@ -244,7 +245,7 @@ function Review({ profile, setProfile, analysis, editing, onReanalyse }: {
         </div>
 
         <div className="sn-ob-side">
-          <SearchSentence profile={profile} />
+          <SearchPreview profile={profile} />
           <div className="sn-ob-actions">
             {error && <p className="sn-notice sn-notice--error" role="alert">{error.message}</p>}
             <button type="button" className="sn-btn sn-btn--primary sn-btn--block" onClick={save} disabled={saving}>
@@ -262,31 +263,14 @@ function Review({ profile, setProfile, analysis, editing, onReanalyse }: {
   );
 }
 
-// The memorable part of the screen: the search Seinlo will run, written out as one sentence
-// that changes while the profile is edited.
-function SearchSentence({ profile }: { profile: ProfileInput }) {
-  const sizes = COMPANY_SIZES.filter((s) => profile.ideal_sizes.includes(s.id)).map((s) => s.label.toLowerCase());
-  const region = profile.whole_country ? ["heel Nederland"] : profile.provinces;
-  const slot = (items: string[], empty: string) =>
-    items.length ? <mark className="sn-ob-q">{joinNl(items)}</mark> : <mark className="sn-ob-q sn-ob-q--empty">{empty}</mark>;
+// The memorable part of the screen: the search Seinlo will run, updated while the profile is edited.
+function SearchPreview({ profile }: { profile: ProfileInput }) {
   return (
     <section className="sn-block sn-block--signal sn-ob-sentence" aria-labelledby="h-search" aria-live="polite">
       <h2 id="h-search" className="sn-body-s sn-ob-sentence__label">Zo zoekt Seinlo straks voor je</h2>
-      <p className="sn-ob-sentence__text">
-        {sizes.length ? slot([capitalize(joinNl(sizes))], "") : "Bedrijven"}{" "}
-        {profile.ideal_sectors.length > 0 && <>in {slot(profile.ideal_sectors, "")} </>}
-        in {slot(region, "welke regio?")} die nu hulp kunnen gebruiken bij {slot(profile.services, "welke diensten?")}.
-      </p>
+      <SearchSentence profile={profile} className="sn-ob-sentence__text" />
     </section>
   );
-}
-
-const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-
-function joinNl(items: string[]) {
-  if (items.length <= 1) return items.join("");
-  if (items.length > 4) return `${items.slice(0, 3).join(", ")} en nog ${items.length - 3}`;
-  return `${items.slice(0, -1).join(", ")} en ${items[items.length - 1]}`;
 }
 
 function Progress({ step }: { step: 1 | 2 }) {
