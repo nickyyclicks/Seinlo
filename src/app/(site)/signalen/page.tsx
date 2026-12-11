@@ -3,11 +3,10 @@ import { CtaBlock } from "@/components/CtaBlock";
 
 export const metadata = {
   title: "Signalen | Seinlo",
-  description: "De vijf signalen die Seinlo volgt, en hoe het onthoudt wat er bij bedrijven verandert.",
+  description: "De vier signalen die Seinlo volgt, en hoe het onthoudt wat er bij bedrijven verandert.",
 };
 
 const SIGNALS: { type: SignalType; block: string; why: string; source: string; example: string }[] = [
-  { type: "new", block: "beacon", why: "Nieuwe bedrijven hebben een logo, een website en hun eerste klanten nodig. Seinlo laat je de nieuwe inschrijvingen in je regio zien.", source: "KVK Handelsregister", example: "3 weken geleden ingeschreven, nog geen website" },
   { type: "job", block: "mint", why: "Een bedrijf dat een marketeer zoekt, heeft vaak ook hulp van buiten nodig. En als de vacature sluit, verandert de vraag.", source: "Vacatures van bedrijven", example: "Zoekt een marketingmedewerker, site 14 maanden oud" },
   { type: "speed", block: "sun", why: "Trage laadtijd, geen beveiligde verbinding, slecht op mobiel of geen SEO-titels. Elk probleem wordt een concrete reden om te bellen.", source: "Gemeten op de website zelf", example: "Mobiele weergave kapot sinds vorige week" },
   { type: "grow", block: "rose", why: "Bedrijven die uitbreiden, investeren of een nieuwe vestiging openen, hebben vaak nieuwe marketing nodig.", source: "Zakelijk nieuws en de KVK", example: "Tweede praktijk geopend, site toont er nog één" },
@@ -28,7 +27,7 @@ export default function SignalsPage() {
       <div className="sn-wrap">
         <header className="sn-pagehead">
           <p className="sn-kicker">Signalen</p>
-          <h1 className="sn-display-xl">Vijf signalen dat een bedrijf je nodig heeft.</h1>
+          <h1 className="sn-display-xl">Vier signalen dat een bedrijf je nodig heeft.</h1>
           <p className="sn-pagehead__lead">
             Elk signaal heeft een eigen vorm en kleur, zodat je in één oogopslag ziet waarom een bedrijf op je lijst staat.
             En elk signaal toont waar het vandaan komt.

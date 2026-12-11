@@ -57,7 +57,6 @@ Every signal type has its own shape and pastel, always shown with a word:
 
 | Signal | Badge class | Shape and colour |
 | --- | --- | --- |
-| Nieuw bedrijf | `sn-badge--new` | peach circle |
 | Vacature | `sn-badge--job` | mint rounded square |
 | Trage site | `sn-badge--speed` | sun quarter |
 | Groei | `sn-badge--grow` | rose half-disc |

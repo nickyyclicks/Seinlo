@@ -37,8 +37,6 @@
 /* Badge (signal type): each signal has its own shape and colour */
 .sn-badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: var(--radius-pill); font: 600 13px/1 var(--font-sans); background: var(--paper); color: var(--ink); white-space: nowrap; }
 .sn-badge__shape { width: 12px; height: 12px; flex: none; }
-.sn-badge--new { background: var(--beacon-soft); color: var(--beacon-ink); }
-.sn-badge--new .sn-badge__shape { background: var(--beacon); border-radius: var(--radius-pill); }
 .sn-badge--job { background: var(--mint-soft); color: var(--mint-ink); }
 .sn-badge--job .sn-badge__shape { background: var(--mint); border-radius: 3px; }
 .sn-badge--speed { background: var(--sun-soft); color: var(--sun-ink); }

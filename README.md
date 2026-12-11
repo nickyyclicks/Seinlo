@@ -36,16 +36,40 @@ Later phases read the profile with `profileFromRow`, `searchProvinces` and `prof
 
 Needs `ANTHROPIC_API_KEY` (server only). Without it the analysis is switched off and agencies fill in the profile themselves.
 
+## Company data (Phase 3)
+
+One central company database, filled by data sources that all deliver the same shape (`src/lib/data/`):
+
+- `source.ts`: the contract a source implements (search cheaply, fetch one company, say what a fetch costs).
+- `facts.ts`: the shared company facts, their validation (KVK number, postcode, SBI codes, domain) and name normalisation.
+- `ingest.ts`: runs a source, skips companies fetched recently, adds the province from PDOK (free government postcode service) and stores each company through `record_company_facts`. Every run is logged in `job_runs`.
+- `sources/kvk.ts`: the first source, the KVK Handelsregister.
+
+In the database (`20261212000000_company_data.sql`): `companies` (one row per real company), `company_identifiers` (KVK number, branch number, website domain: how duplicates are recognised), `company_snapshots` (the raw record from each source, kept only when it changed), `company_field_changes` (every changed field with old and new value), `company_duplicate_candidates` (look-alikes kept for review, never merged automatically), `data_sources` and `postcode_areas`. Two different KVK numbers are never merged. A missing value never erases a known one.
+
+**KVK** (checked 11 December 2026 on developers.kvk.nl and with live calls): Zoeken is free, Basisprofiel costs EUR 0.02 per call, the subscription EUR 6.40 per month; at most 300,000 calls per month and 100 per second. Zoeken cannot filter on registration date, so Seinlo has no "new registrations" signal (that would need the KVK Mutatieservice, EUR 1,279 per year; decided against on 11 December 2026). Without `KVK_API_KEY` Seinlo uses KVK's public test environment with fictional companies; that data is stored with `is_test`, is never shown to users and can be removed with `delete_test_company_data()`. Companies with KVK's `indNonMailing` ("no unsolicited advertising") are stored as `non_mailing`; Seinlo must never draft outreach to them.
+
+**KVK terms** (Gebruiksvoorwaarden 2021 and the API agreement, read 11 December 2026). Rules the app must keep:
+- Wherever KVK data is shown, show the date it was fetched and the sentence "Voor actuele informatie met juridische derdenwerking dient u altijd het Handelsregister te raadplegen."
+- Never suggest Seinlo works for, with or on behalf of KVK, and never use the KVK logo.
+- Never make data searchable by a person's name.
+- Respect the non-mailing indicator (the agreement names post and door-to-door; Seinlo skips these companies for all outreach).
+- KVK numbers and addresses of sole traders (eenmanszaken) count as personal data under the GDPR.
+- Open legal question, not yet answered: the database conditions (art. 7) do not allow serving several customers from one own collection of KVK data. KVK suspended enforcing them in July 2021 pending a court case. Get legal advice before using real KVK data for multiple agencies.
+
+Run an import: `POST /api/jobs/ingest/kvk` with `{"plaats": "Groningen", "max": 25}` and `Authorization: Bearer <CRON_SECRET>` (a local dev server also accepts calls from the same computer).
+
 ## Phases
 
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Foundation: website, accounts, agencies with data separation, app shell | Done |
 | 2 | Onboarding: Claude reads the agency website, the agency checks and saves its profile | Done |
-| 3 | Free website check (Gemini, no account) | Next |
-| 4 | Signals engine: KVK, TenderNed, website health | |
-| 5 | Scoring, daily shortlist, Dutch messages | |
-| 6 | Lead detail, timeline, change tracking, pipeline, wins | |
-| 7 | Branded audit pages with view tracking | |
-| 8 | Billing with Mollie | |
-| 9 | Morning email, shared insights, hiring and growth signals | |
+| 3 | Company data: central company database, KVK source, deduplication, history | Done (KVK test environment) |
+| 4 | Free website check (Gemini, no account) | |
+| 5 | Signals engine: TenderNed, job listings, news, website health | |
+| 6 | Scoring, daily shortlist, Dutch messages | |
+| 7 | Lead detail, timeline, change tracking, pipeline, wins | |
+| 8 | Branded audit pages with view tracking | |
+| 9 | Billing with Mollie | |
+| 10 | Morning email, shared insights, hiring and growth signals | |

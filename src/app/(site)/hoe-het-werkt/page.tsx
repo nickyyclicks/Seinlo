@@ -49,8 +49,7 @@ export default function HowItWorksPage() {
               <span className="sn-step__num">2</span>
               <h2 className="sn-heading">Seinlo kijkt elke dag naar de markt</h2>
               <p className="sn-body sn-muted">
-                Nieuwe KVK-inschrijvingen, marketingvacatures, trage websites, groei in het nieuws en aanbestedingen op
-                TenderNed. Alleen in jouw regio en voor jouw diensten.
+                Marketingvacatures, trage websites, groei in het nieuws en aanbestedingen op TenderNed. Alleen in jouw regio en voor jouw diensten.
               </p>
             </div>
             <div className="sn-step__art sn-block--sun" aria-hidden="true">
@@ -68,7 +67,7 @@ export default function HowItWorksPage() {
             </div>
             <div className="sn-step__art sn-block--surface" style={{ boxShadow: "inset 0 0 0 1px var(--line)" }} aria-hidden="true">
               <ol className="sn-timeline">
-                <li className="sn-timeline__item"><span className="sn-timeline__dot" /><div><span className="sn-timeline__when">Augustus</span><p className="sn-timeline__what">Ingeschreven bij de KVK</p></div></li>
+                <li className="sn-timeline__item"><span className="sn-timeline__dot" /><div><span className="sn-timeline__when">Augustus</span><p className="sn-timeline__what">Vacature voor een marketeer geplaatst</p></div></li>
                 <li className="sn-timeline__item sn-timeline__item--change"><span className="sn-timeline__dot" /><div><span className="sn-timeline__when">Oktober</span><p className="sn-timeline__what">Website live, 8 pagina’s</p></div></li>
                 <li className="sn-timeline__item sn-timeline__item--now"><span className="sn-timeline__dot" /><div><span className="sn-timeline__when">Vandaag</span><p className="sn-timeline__what">9,1 seconden laadtijd op mobiel</p></div></li>
               </ol>
@@ -92,7 +91,7 @@ export default function HowItWorksPage() {
                   </div>
                   <Strength score={92} hot />
                 </div>
-                <div className="sn-chips"><SignalBadge type="new" /><SignalBadge type="speed" /></div>
+                <div className="sn-chips"><SignalBadge type="job" /><SignalBadge type="speed" /></div>
               </article>
             </div>
           </li>
@@ -108,7 +107,7 @@ export default function HowItWorksPage() {
             <div className="sn-step__art sn-block--mint" aria-hidden="true">
               <div className="sn-seg"><button type="button" aria-pressed="true" tabIndex={-1}>je</button><button type="button" aria-pressed="false" tabIndex={-1}>u</button></div>
               <p className="sn-message" style={{ background: "var(--surface)" }}>
-                Hoi Anouk, gefeliciteerd met Korenschoof. Jullie site laadt op mobiel in zo’n 9 seconden, en dan haken
+                Hoi Anouk, ik zag dat Korenschoof een marketeer zoekt. Jullie site laadt op mobiel in zo’n 9 seconden, en dan haken
                 mensen af. Ik heb een korte check gemaakt met drie snelle verbeteringen. Zal ik hem sturen?
               </p>
             </div>

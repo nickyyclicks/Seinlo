@@ -1,4 +1,6 @@
 import { getSession, trialDaysLeft } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+import { amsterdamToday, euros } from "@/lib/dashboard";
 import { PhoneTop, SideNav, TabBar, type NavAgency } from "./AppNav";
 
 export const metadata = { title: "Seinlo" };
@@ -11,12 +13,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let nav: NavAgency | null = null;
   if (agency) {
     const days = trialDaysLeft(agency.trial_ends_at);
+    const db = await createClient();
+    const [today, won] = await Promise.all([
+      db.from("leads").select("id", { count: "exact", head: true }).eq("agency_id", agency.id).eq("shortlisted_on", amsterdamToday()),
+      db.from("leads").select("deal_value_cents").eq("agency_id", agency.id).eq("status", "won"),
+    ]);
+    const wonCents = ((won.data ?? []) as { deal_value_cents: number | null }[]).reduce((s, r) => s + (r.deal_value_cents ?? 0), 0);
     nav = {
       name: agency.name,
       initials: initialsOf(agency.name),
       status: agency.plan === "trial"
         ? days > 0 ? `Proefperiode, nog ${days} ${days === 1 ? "dag" : "dagen"}` : "Proefperiode afgelopen"
         : `Abonnement ${PLAN_NAMES[agency.plan]}`,
+      todayCount: today.count ?? 0,
+      // Shown only once there is something won; an empty counter is not encouraging.
+      won: wonCents > 0 ? euros(wonCents) : null,
     };
   }
   return (

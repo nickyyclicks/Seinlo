@@ -1,7 +1,6 @@
-export type SignalType = "new" | "job" | "speed" | "grow" | "tender";
+export type SignalType = "job" | "speed" | "grow" | "tender";
 
 export const SIGNAL_LABELS: Record<SignalType, string> = {
-  new: "Nieuw bedrijf",
   job: "Vacature",
   speed: "Trage site",
   grow: "Groei",

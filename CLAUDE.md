@@ -1,6 +1,6 @@
 # Seinlo
 
-Seinlo is an AI tool for Dutch marketing agencies and freelancers. Every morning it shows which local companies need marketing help right now (new KVK registrations, marketing vacancies, slow websites, growth, tenders), explains why, and drafts a personal Dutch first message and a branded website check.
+Seinlo is an AI tool for Dutch marketing agencies and freelancers. Every morning it shows which local companies need marketing help right now (marketing vacancies, slow websites, growth, tenders), explains why, and drafts a personal Dutch first message and a branded website check.
 
 ## Stack
 
@@ -9,7 +9,7 @@ Next.js (App Router), plain CSS with the Seinlo design tokens, `lucide-react` ic
 ## Before building any UI
 
 1. Read `seinlo-design/DESIGN.md`.
-2. The images in `seinlo-design/screens/` are only examples. Do not copy them: design every page, the dashboard included, from scratch with the rules below.
+2. The images in `seinlo-design/screens/` are examples for inspiration only. Never copy them: design every page, the dashboard included, yourself with the rules below.
 3. Build only with the tokens and `sn-` classes from the design system. Don't invent colours, fonts or styles.
 4. The app and website are light mode only. Never add a dark mode or a theme switch, even if a library or template offers one.
 

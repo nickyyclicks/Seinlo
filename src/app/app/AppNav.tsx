@@ -11,7 +11,7 @@ const ITEMS = [
   { href: "/app/profiel", label: "Profiel", Icon: User },
 ];
 
-export type NavAgency = { name: string; initials: string; status: string };
+export type NavAgency = { name: string; initials: string; status: string; todayCount: number; won: string | null };
 
 function useCurrent() {
   const path = usePathname();
@@ -27,8 +27,15 @@ export function SideNav({ agency }: { agency: NavAgency | null }) {
         <Link key={href} href={href} className="sn-sidenav__item" aria-current={current(href)}>
           <Icon strokeWidth={2} aria-hidden="true" />
           {label}
+          {href === "/app" && agency && agency.todayCount > 0 && <span className="sn-sidenav__count" aria-label={`${agency.todayCount} nieuw`}>{agency.todayCount}</span>}
         </Link>
       ))}
+      {agency?.won && (
+        <div className="sn-win sn-sidenav__win">
+          <p className="sn-body-s">Verdiend met Seinlo</p>
+          <span className="sn-win__amount">{agency.won}</span>
+        </div>
+      )}
       {agency && (
         <Link href="/app/profiel" className="sn-sidenav__foot sn-sidenav__agency">
           <span className="sn-avatar" aria-hidden="true">{agency.initials}</span>

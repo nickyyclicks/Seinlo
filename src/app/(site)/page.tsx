@@ -5,7 +5,6 @@ import { Strength } from "@/components/Strength";
 import { CtaBlock } from "@/components/CtaBlock";
 
 const SIGNALS: { type: SignalType; text: string; block: string }[] = [
-  { type: "new", text: "Net ingeschreven bij de KVK. Ze hebben een logo, een website en klanten nodig.", block: "beacon" },
   { type: "job", text: "Wie een marketeer zoekt, zoekt vaak ook hulp van buiten.", block: "mint" },
   { type: "speed", text: "Trage, kapotte of verouderde websites, elk met een concrete reden om te bellen.", block: "sun" },
   { type: "grow", text: "Nieuwe vestigingen, investeringen en uitbreiding in het nieuws.", block: "rose" },
@@ -73,10 +72,10 @@ export default function HomePage() {
           <article className="sn-feature sn-block--signal">
             <span className="sn-feature__num">1</span>
             <h3 className="sn-feature__title">Seinlo ziet het signaal</h3>
-            <p className="sn-body sn-muted">Elke dag nieuwe KVK-inschrijvingen, vacatures, trage websites, groei en aanbestedingen in jouw regio.</p>
+            <p className="sn-body sn-muted">Elke dag vacatures, trage websites, groei en aanbestedingen in jouw regio.</p>
             <div className="sn-feature__mock" aria-hidden="true">
               <div className="sn-chips">
-                <SignalBadge type="new" />
+                <SignalBadge type="job" />
                 <SignalBadge type="speed" />
               </div>
               <p className="sn-body-s sn-muted">2 signalen bij Bakkerij Korenschoof</p>
@@ -91,7 +90,7 @@ export default function HomePage() {
                 <p className="sn-title">Bakkerij Korenschoof</p>
                 <Strength score={92} hot />
               </div>
-              <p className="sn-body-s">Ingeschreven in augustus, site laadt 9,1 seconden op mobiel.</p>
+              <p className="sn-body-s">Zoekt een marketeer, site laadt 9,1 seconden op mobiel.</p>
             </div>
           </article>
           <article className="sn-feature sn-block--mint">
@@ -99,7 +98,7 @@ export default function HomePage() {
             <h3 className="sn-feature__title">Jij begint het gesprek</h3>
             <p className="sn-body sn-muted">Een persoonlijk eerste bericht in het Nederlands, met je of u. Jij verstuurt het zelf.</p>
             <div className="sn-feature__mock" aria-hidden="true">
-              <p className="sn-body-s">Hoi Anouk, gefeliciteerd met Korenschoof. Jullie site laadt op mobiel in zo’n 9 seconden…</p>
+              <p className="sn-body-s">Hoi Anouk, ik zag dat Korenschoof een marketeer zoekt. Jullie site laadt op mobiel in zo’n 9 seconden…</p>
             </div>
           </article>
         </div>
@@ -146,9 +145,9 @@ export default function HomePage() {
       <section className="sn-wrap sn-site-section">
         <div className="sn-intro">
           <p className="sn-kicker">Wat Seinlo volgt</p>
-          <h2 className="sn-display-l">Vijf signalen dat een bedrijf je nodig heeft</h2>
+          <h2 className="sn-display-l">Vier signalen dat een bedrijf je nodig heeft</h2>
         </div>
-        <div className="sn-features">
+        <div className="sn-features sn-features--2">
           {SIGNALS.map((s) => (
             <article key={s.type} className={`sn-feature sn-block--${s.block}`}>
               <div><SignalBadge type={s.type} /></div>
@@ -156,12 +155,11 @@ export default function HomePage() {
               <p className="sn-body sn-muted">{s.text}</p>
             </article>
           ))}
-          <article className="sn-feature sn-block--surface">
-            <h3 className="sn-feature__title">Elk signaal met bron</h3>
-            <p className="sn-body sn-muted">Je ziet altijd waar een signaal vandaan komt: de KVK, TenderNed, een vacature of de website zelf.</p>
-            <More href="/signalen">Meer over signalen</More>
-          </article>
         </div>
+        <p className="sn-body sn-muted" style={{ textAlign: "center", marginTop: "var(--space-5)" }}>
+          Je ziet altijd waar een signaal vandaan komt: de KVK, TenderNed, een vacature of de website zelf.{" "}
+          <More href="/signalen">Meer over signalen</More>
+        </p>
       </section>
 
       {/* Website check band */}
