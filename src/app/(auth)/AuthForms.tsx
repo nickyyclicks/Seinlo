@@ -24,12 +24,21 @@ function Field(props: { label: string; name: string; type?: string; autoComplete
   );
 }
 
-export function SignInForm({ linkError }: { linkError: boolean }) {
+const LINK_MESSAGES: Record<string, { text: string; ok?: boolean }> = {
+  link: { text: "Die link werkt niet. Log in, of meld je opnieuw aan als je nog geen account hebt." },
+  verlopen: { text: "Die link is verlopen. Log in met je e-mailadres en wachtwoord, of meld je opnieuw aan." },
+  bevestigd: { text: "Je e-mailadres is bevestigd. Log nu in.", ok: true },
+};
+
+export function SignInForm({ notice }: { notice?: string }) {
+  const msg = notice ? LINK_MESSAGES[notice] : undefined;
   const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
   return (
     <form action={action} className="sn-stack">
-      {linkError && !state.error && (
-        <p className="sn-notice sn-notice--error" role="alert">Die link werkt niet meer. Log in of vraag een nieuwe aan.</p>
+      {msg && !state.error && (
+        <p className={`sn-notice ${msg.ok ? "sn-notice--ok" : "sn-notice--error"}`} role={msg.ok ? "status" : "alert"}>
+          {msg.text}
+        </p>
       )}
       {state.error && <p className="sn-notice sn-notice--error" role="alert">{state.error}</p>}
       <Field label="E-mailadres" name="email" type="email" autoComplete="email" defaultValue={state.email} />

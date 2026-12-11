@@ -11,7 +11,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <div className="sn-auth__card">
         <Link href="/" aria-label="Seinlo, naar de homepage"><Logo /></Link>
         <h1 className="sn-display-l">Welkom terug</h1>
-        <SignInForm linkError={fout === "link"} />
+        <SignInForm notice={fout} />
       </div>
     </main>
   );
