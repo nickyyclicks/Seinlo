@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { runIngestion } from "@/lib/data/ingest";
 import { kvkSource } from "@/lib/data/sources/kvk";
+import { jobAuthorised } from "@/lib/job-auth";
 
 // Starts a KVK import. Called by a scheduled job (later) or by hand, never by the browser:
 // it needs "Authorization: Bearer <CRON_SECRET>". On a local development server it also accepts
@@ -21,15 +22,8 @@ const Body = z.object({
   refreshDays: z.number().int().min(0).max(365).optional(),
 }).refine((b) => b.plaats || b.postcode || b.naam, { message: "Geef plaats, postcode of naam op." });
 
-function authorised(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") === `Bearer ${secret}`) return true;
-  const host = req.nextUrl.hostname;
-  return process.env.NODE_ENV === "development" && (host === "localhost" || host === "127.0.0.1");
-}
-
 export async function POST(req: NextRequest) {
-  if (!authorised(req)) return NextResponse.json({ error: "Niet toegestaan." }, { status: 401 });
+  if (!jobAuthorised(req)) return NextResponse.json({ error: "Niet toegestaan." }, { status: 401 });
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
   const { max, refreshDays, ...query } = parsed.data;

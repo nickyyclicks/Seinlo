@@ -7,6 +7,7 @@ import { CtaBlock } from "@/components/CtaBlock";
 const SIGNALS: { type: SignalType; text: string; block: string }[] = [
   { type: "job", text: "Wie een marketeer zoekt, zoekt vaak ook hulp van buiten.", block: "mint" },
   { type: "speed", text: "Trage, kapotte of verouderde websites, elk met een concrete reden om te bellen.", block: "sun" },
+  { type: "seo", text: "Websites die Google slecht begrijpt: geen omschrijving, geen hoofdkop, geen sitemap.", block: "beacon" },
   { type: "grow", text: "Nieuwe vestigingen, investeringen en uitbreiding in het nieuws.", block: "rose" },
   { type: "tender", text: "Marketing-, ontwerp- en webopdrachten op TenderNed.", block: "sky" },
 ];
@@ -72,7 +73,7 @@ export default function HomePage() {
           <article className="sn-feature sn-block--signal">
             <span className="sn-feature__num">1</span>
             <h3 className="sn-feature__title">Seinlo ziet het signaal</h3>
-            <p className="sn-body sn-muted">Elke dag vacatures, trage websites, groei en aanbestedingen in jouw regio.</p>
+            <p className="sn-body sn-muted">Elke dag vacatures, websiteproblemen, slechte vindbaarheid, groei en aanbestedingen in jouw regio.</p>
             <div className="sn-feature__mock" aria-hidden="true">
               <div className="sn-chips">
                 <SignalBadge type="job" />
@@ -145,9 +146,9 @@ export default function HomePage() {
       <section className="sn-wrap sn-site-section">
         <div className="sn-intro">
           <p className="sn-kicker">Wat Seinlo volgt</p>
-          <h2 className="sn-display-l">Vier signalen dat een bedrijf je nodig heeft</h2>
+          <h2 className="sn-display-l">Vijf signalen dat een bedrijf je nodig heeft</h2>
         </div>
-        <div className="sn-features sn-features--2">
+        <div className="sn-features">
           {SIGNALS.map((s) => (
             <article key={s.type} className={`sn-feature sn-block--${s.block}`}>
               <div><SignalBadge type={s.type} /></div>
@@ -155,11 +156,12 @@ export default function HomePage() {
               <p className="sn-body sn-muted">{s.text}</p>
             </article>
           ))}
+          <article className="sn-feature sn-block--surface">
+            <h3 className="sn-feature__title">Elk signaal met bron</h3>
+            <p className="sn-body sn-muted">Je ziet altijd waar een signaal vandaan komt: de KVK, een vacature of de website zelf.</p>
+            <More href="/signalen">Meer over signalen</More>
+          </article>
         </div>
-        <p className="sn-body sn-muted" style={{ textAlign: "center", marginTop: "var(--space-5)" }}>
-          Je ziet altijd waar een signaal vandaan komt: de KVK, TenderNed, een vacature of de website zelf.{" "}
-          <More href="/signalen">Meer over signalen</More>
-        </p>
       </section>
 
       {/* Website check band */}

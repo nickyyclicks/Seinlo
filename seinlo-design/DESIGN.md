@@ -58,7 +58,8 @@ Every signal type has its own shape and pastel, always shown with a word:
 | Signal | Badge class | Shape and colour |
 | --- | --- | --- |
 | Vacature | `sn-badge--job` | mint rounded square |
-| Trage site | `sn-badge--speed` | sun quarter |
+| Websiteprobleem | `sn-badge--speed` | sun quarter |
+| Vindbaarheid | `sn-badge--seo` | peach circle |
 | Groei | `sn-badge--grow` | rose half-disc |
 | Aanbesteding | `sn-badge--tender` | aqua half-disc |
 
@@ -68,6 +69,7 @@ Every signal type has its own shape and pastel, always shown with a word:
 | --- | --- |
 | `sn-btn` + `--primary` / `--beacon` / `--secondary` / `--ghost`, `--small`, `--block` | Buttons. One primary per screen. Beacon only for "send to prospect". |
 | `sn-chips`, `sn-chip[aria-pressed]` | Filter chips |
+| `sn-iconbtn[aria-pressed]` | Round icon button, 44px (thumbs up/down on a lead). Always with an `aria-label` |
 | `sn-badge sn-badge--{type}` with `<span class="sn-badge__shape">` | Signal badges, at most two per lead |
 | `sn-strength[data-level=1-3]` (+ `--hot`) with `sn-strength__dots` (3 × `<i>`) and `sn-strength__score` | Lead score: 80+ = 3, 65–79 = 2, below = 1. `--hot` only for the day's top lead |
 | `sn-lead` (`__top`, `__name`, `__place`, `__why`, `__foot`) | The main lead card |

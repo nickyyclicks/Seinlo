@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { SignalBadge, SIGNAL_LABELS, type SignalType } from "@/components/SignalBadge";
 import { Strength } from "@/components/Strength";
 import type { TodayLead } from "@/lib/dashboard";
+import { setLeadFeedback } from "./actions";
 
-// Today's leads with filter chips per signal. Only signals that occur today get a chip.
+const nl = (v: number) => String(v).replace(".", ",");
+
+// Today's leads with filter chips per signal, the reasons behind each score and thumbs up/down.
 export function TodayLeads({ leads }: { leads: TodayLead[] }) {
   const [filter, setFilter] = useState<SignalType | "all">("all");
   const counts = new Map<SignalType, number>();
@@ -27,19 +31,62 @@ export function TodayLeads({ leads }: { leads: TodayLead[] }) {
         </div>
       )}
       <ul className="sn-list sn-today__leads">
-        {shown.map((l, i) => (
-          <li key={l.id} className="sn-row sn-today__lead">
-            <Strength score={l.score} hot={filter === "all" && i === 0} />
-            <div className="sn-row__main">
-              <p className="sn-row__title">{l.name}</p>
-              <p className="sn-row__sub">{l.reason}</p>
-            </div>
-            <span className="sn-today__lead-badges">
-              {l.signals.map((s) => <SignalBadge key={s} type={s} />)}
-            </span>
-          </li>
-        ))}
+        {shown.map((l, i) => <LeadRow key={l.id} lead={l} hot={filter === "all" && i === 0} />)}
       </ul>
     </>
+  );
+}
+
+function LeadRow({ lead, hot }: { lead: TodayLead; hot: boolean }) {
+  const [feedback, setFeedback] = useState(lead.feedback);
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+
+  const vote = (v: 1 | -1) => {
+    const next = feedback === v ? null : v;
+    const before = feedback;
+    setFeedback(next);
+    setError("");
+    start(async () => {
+      const res = await setLeadFeedback(lead.id, next);
+      if (!res.ok) { setFeedback(before); setError(res.message ?? "Opslaan lukte niet."); }
+    });
+  };
+
+  return (
+    <li className="sn-today__lead-item">
+      <div className="sn-row sn-today__lead">
+        <Strength score={lead.score} hot={hot} />
+        <div className="sn-row__main">
+          <p className="sn-row__title">{lead.name}</p>
+          <p className="sn-row__sub">{lead.reason}</p>
+        </div>
+        <span className="sn-today__lead-badges">
+          {lead.signals.map((s) => <SignalBadge key={s} type={s} />)}
+        </span>
+        <span className="sn-today__votes" role="group" aria-label={`Is ${lead.name} een goede lead?`}>
+          <button type="button" className="sn-iconbtn" aria-pressed={feedback === 1} aria-label="Goede lead" disabled={pending} onClick={() => vote(1)}>
+            <ThumbsUp strokeWidth={2} aria-hidden="true" />
+          </button>
+          <button type="button" className="sn-iconbtn" aria-pressed={feedback === -1} aria-label="Geen goede lead" disabled={pending} onClick={() => vote(-1)}>
+            <ThumbsDown strokeWidth={2} aria-hidden="true" />
+          </button>
+        </span>
+      </div>
+      {error && <p className="sn-field__hint sn-today__vote-error" role="alert">{error}</p>}
+      {lead.why && (
+        <details className="sn-sources sn-today__why">
+          <summary>Waarom deze score?</summary>
+          <dl className="sn-today__why-list">
+            {lead.why.map((p) => (
+              <div key={p.label}>
+                <dt>{p.label} <span className="sn-muted">{p.max === 5 ? `${p.points > 0 ? "+" : ""}${nl(p.points)}` : `${nl(p.points)} van ${p.max}`}</span></dt>
+                {p.lines.map((line) => <dd key={line}>{line}</dd>)}
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+    </li>
   );
 }

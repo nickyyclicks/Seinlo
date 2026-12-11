@@ -12,11 +12,14 @@ export type TodayLead = {
   name: string;
   place: string;
   signals: SignalType[];
+  feedback: 1 | -1 | null;
+  // Each part of the score with its reasons ("Waarom deze score?"). Null for leads without a stored score.
+  why: { label: string; points: number; max: number; lines: string[] }[] | null;
 };
 
 export type PipelineCounts = { new: number; contacted: number; meeting: number; won: number; wonCents: number };
 
-const SHOWN_SIGNALS: SignalType[] = ["job", "speed", "grow", "tender"];
+const SHOWN_SIGNALS: SignalType[] = ["job", "speed", "seo", "grow", "tender"];
 
 export function amsterdamToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
@@ -25,13 +28,14 @@ export function amsterdamToday() {
 export async function todaysLeads(db: SupabaseClient, agencyId: string): Promise<TodayLead[]> {
   const { data } = await db
     .from("leads")
-    .select("id, score, reason, signal_ids, company:companies(name, municipality, website_domain)")
+    .select("id, score, reason, signal_ids, feedback, company:companies(name, municipality, website_domain), stored:lead_scores!leads_score_id_fkey(components)")
     .eq("agency_id", agencyId)
     .eq("shortlisted_on", amsterdamToday())
     .order("score", { ascending: false })
     .limit(50);
   const rows = (data ?? []) as unknown as {
-    id: string; score: number; reason: string; signal_ids: string[];
+    id: string; score: number; reason: string; signal_ids: string[]; feedback: 1 | -1 | null;
+    stored: { components: { parts?: { label: string; points: number; max: number; lines: string[] }[] } } | null;
     company: { name: string; municipality: string | null; website_domain: string | null } | null;
   }[];
   const ids = [...new Set(rows.flatMap((r) => r.signal_ids))];
@@ -48,6 +52,8 @@ export async function todaysLeads(db: SupabaseClient, agencyId: string): Promise
       reason: r.reason,
       name: r.company!.name,
       place: [r.company!.municipality, r.company!.website_domain].filter(Boolean).join(", "),
+      feedback: r.feedback,
+      why: r.stored?.components.parts ?? null,
       signals: [...new Set(r.signal_ids.map((id) => types.get(id)).filter((t): t is SignalType => !!t && SHOWN_SIGNALS.includes(t)))].slice(0, 2),
     }));
 }

@@ -37,6 +37,8 @@
 /* Badge (signal type): each signal has its own shape and colour */
 .sn-badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 8px; border-radius: var(--radius-pill); font: 600 13px/1 var(--font-sans); background: var(--paper); color: var(--ink); white-space: nowrap; }
 .sn-badge__shape { width: 12px; height: 12px; flex: none; }
+.sn-badge--seo { background: var(--beacon-soft); color: var(--beacon-ink); }
+.sn-badge--seo .sn-badge__shape { background: var(--beacon); border-radius: var(--radius-pill); }
 .sn-badge--job { background: var(--mint-soft); color: var(--mint-ink); }
 .sn-badge--job .sn-badge__shape { background: var(--mint); border-radius: 3px; }
 .sn-badge--speed { background: var(--sun-soft); color: var(--sun-ink); }
@@ -169,6 +171,20 @@
 .sn-today__pulse-text { margin: 0; max-width: 360px; font-size: 18px; line-height: 26px; }
 .sn-today__lead { gap: var(--space-4); }
 .sn-today__lead-badges { display: flex; gap: var(--space-2); flex: none; }
+.sn-today__lead-item + .sn-today__lead-item { border-top: 1px solid var(--line); }
+.sn-today__lead-item > .sn-row { border-top: 0; }
+.sn-today__votes { display: flex; gap: 2px; flex: none; }
+.sn-today__vote-error { margin: 0 0 var(--space-2); color: var(--danger); }
+.sn-today__why { padding-bottom: var(--space-3); }
+.sn-today__why-list { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); background: var(--paper); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); }
+.sn-today__why-list dt { font-weight: 600; color: var(--ink); }
+.sn-today__why-list dd { margin: 2px 0 0; color: var(--muted); }
+/* Round icon button (thumbs up/down). Pressed = signal-soft ground. */
+.sn-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); cursor: pointer; }
+.sn-iconbtn svg { width: 18px; height: 18px; }
+.sn-iconbtn:hover { color: var(--ink); background: var(--paper); }
+.sn-iconbtn[aria-pressed="true"] { background: var(--signal-soft); color: var(--signal-ink); }
+.sn-iconbtn:disabled { cursor: progress; }
 .sn-stat__note { font-size: 13px; line-height: 18px; color: var(--muted); }
 .sn-sidenav__win { margin-top: auto; margin-bottom: var(--space-2); flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-3) var(--space-4); }
 .sn-sidenav__win + .sn-sidenav__foot { margin-top: 0; }
@@ -178,7 +194,7 @@
 .sn-today__pulse { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-6); min-height: 196px; justify-content: flex-end; }
 .sn-today__pulse > * { position: relative; }
 .sn-today__pulse > .sn-today__shapes { position: absolute; right: var(--space-6); bottom: var(--space-6); width: 132px; height: 132px; }
-.sn-today__shapes .job { fill: var(--mint); } .sn-today__shapes .speed { fill: var(--sun); }
+.sn-today__shapes .job { fill: var(--mint); } .sn-today__shapes .seo { fill: var(--beacon); } .sn-today__shapes .speed { fill: var(--sun); }
 .sn-today__shapes .grow { fill: var(--rose); } .sn-today__shapes .tender { fill: var(--sky); }
 .sn-today__search { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 34px; letter-spacing: -0.01em; }
 .sn-today__waiting { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -321,7 +337,8 @@
   .sn-today__lead { flex-wrap: wrap; }
   .sn-today__lead .sn-row__main { flex-basis: calc(100% - 120px); }
   .sn-today__lead .sn-row__sub { white-space: normal; }
-  .sn-today__lead-badges { width: 100%; }
+  .sn-today__lead-badges { flex: 1 1 calc(100% - 110px); min-width: 0; flex-wrap: wrap; }
+  .sn-today__votes { margin-left: auto; }
   .sn-today .sn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sn-app__tabbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; }
 }

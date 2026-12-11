@@ -5,6 +5,7 @@ import https from "node:https";
 import net from "node:net";
 import zlib from "node:zlib";
 import type { LookupFunction } from "node:net";
+import { decode } from "./html";
 
 // Reads a public website on the server, safely.
 // Only http(s) on the normal ports, never addresses inside a private network (checked on every
@@ -14,7 +15,7 @@ const TIMEOUT_MS = 8_000;
 const MAX_BYTES = 1_500_000;
 const MAX_REDIRECTS = 5;
 const MAX_TEXT_PER_PAGE = 12_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; SeinloBot/1.0; +https://seinlo.nl)";
+export const USER_AGENT = "Mozilla/5.0 (compatible; SeinloBot/1.0; +https://seinlo.nl)";
 
 export class SiteError extends Error {}
 
@@ -71,7 +72,10 @@ const safeLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
-function getOnce(url: URL): Promise<{ status: number; location?: string; type: string; body: Buffer }> {
+export type RawResponse = { status: number; location?: string; type: string; body: Buffer; headers: http.IncomingHttpHeaders; truncated: boolean };
+
+// One request without following redirects. Exported for the website inspector (signals).
+export function getOnce(url: URL, accept = "text/html,application/xhtml+xml"): Promise<RawResponse> {
   return new Promise((resolve, reject) => {
     const lib = url.protocol === "https:" ? https : http;
     const req = lib.request(
@@ -80,14 +84,14 @@ function getOnce(url: URL): Promise<{ status: number; location?: string; type: s
         method: "GET",
         lookup: safeLookup,
         timeout: TIMEOUT_MS,
-        headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml", "Accept-Encoding": "gzip, deflate, br", "Accept-Language": "nl,en;q=0.5" },
+        headers: { "User-Agent": USER_AGENT, Accept: accept, "Accept-Encoding": "gzip, deflate, br", "Accept-Language": "nl,en;q=0.5" },
       },
       (res) => {
         const status = res.statusCode ?? 0;
         const type = String(res.headers["content-type"] ?? "");
         if (status >= 300 && status < 400) {
           res.resume();
-          return resolve({ status, location: res.headers.location, type, body: Buffer.alloc(0) });
+          return resolve({ status, location: res.headers.location, type, body: Buffer.alloc(0), headers: res.headers, truncated: false });
         }
         const enc = String(res.headers["content-encoding"] ?? "");
         const stream =
@@ -98,10 +102,10 @@ function getOnce(url: URL): Promise<{ status: number; location?: string; type: s
         let size = 0;
         stream.on("data", (c: Buffer) => {
           size += c.length;
-          if (size > MAX_BYTES) { req.destroy(); resolve({ status, type, body: Buffer.concat(chunks) }); return; }
+          if (size > MAX_BYTES) { req.destroy(); resolve({ status, type, body: Buffer.concat(chunks), headers: res.headers, truncated: true }); return; }
           chunks.push(c);
         });
-        stream.on("end", () => resolve({ status, type, body: Buffer.concat(chunks) }));
+        stream.on("end", () => resolve({ status, type, body: Buffer.concat(chunks), headers: res.headers, truncated: false }));
         stream.on("error", reject);
       },
     );
@@ -126,17 +130,6 @@ async function fetchHtml(start: URL): Promise<{ url: URL; html: string }> {
     return { url, html: res.body.toString("utf8") };
   }
   throw new SiteError("De website stuurt ons te vaak door.");
-}
-
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", euro: "€", eacute: "é", euml: "ë", iuml: "ï", ouml: "ö", uuml: "ü", egrave: "è", agrave: "à", ccedil: "ç", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…" };
-function decode(s: string): string {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
-    if (e[0] === "#") {
-      const code = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
-    }
-    return ENTITIES[e.toLowerCase()] ?? m;
-  });
 }
 
 export function pageFromHtml(url: string, html: string): Page {

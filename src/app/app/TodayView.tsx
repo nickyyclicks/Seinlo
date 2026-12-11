@@ -9,7 +9,8 @@ import { TodayLeads } from "./TodayLeads";
 // What each signal means, in the words an agency owner would use.
 const SIGNALS: { type: SignalType; text: string }[] = [
   { type: "job", text: "Zoekt een marketeer of social media medewerker. Uitbesteden kan sneller zijn." },
-  { type: "speed", text: "Heeft een website die traag laadt of slecht werkt op de telefoon." },
+  { type: "speed", text: "Heeft een website die traag is, niet werkt op de telefoon of geen beveiligde verbinding heeft." },
+  { type: "seo", text: "Is slecht vindbaar in Google: geen omschrijving, geen hoofdkop of geen sitemap." },
   { type: "grow", text: "Opent een nieuwe vestiging, neemt mensen aan of verhuist." },
   { type: "tender", text: "Een gemeente of instelling die marketingwerk uitbesteedt." },
 ];
@@ -35,6 +36,7 @@ export function TodayView({ date, greeting, firstName, justOnboarded, leads, pip
         <section className="sn-pulse sn-today__pulse" aria-label="Leads van vandaag">
           <svg className="sn-today__shapes" viewBox="0 0 132 132" aria-hidden="true">
             <rect className="job" x="6" y="6" width="50" height="50" rx="12" />
+            <circle className="seo" cx="66" cy="66" r="12" />
             <path className="grow" d="M126 6 A26 26 0 0 0 126 58 Z" />
             <path className="speed" d="M4 128 L4 76 A52 52 0 0 1 56 128 Z" />
             <path className="tender" d="M76 76 L128 76 A52 52 0 0 1 76 128 Z" />

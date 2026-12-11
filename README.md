@@ -56,8 +56,38 @@ In the database (`20261212000000_company_data.sql`): `companies` (one row per re
 - Respect the non-mailing indicator (the agreement names post and door-to-door; Seinlo skips these companies for all outreach).
 - KVK numbers and addresses of sole traders (eenmanszaken) count as personal data under the GDPR.
 - Open legal question, not yet answered: the database conditions (art. 7) do not allow serving several customers from one own collection of KVK data. KVK suspended enforcing them in July 2021 pending a court case. Get legal advice before using real KVK data for multiple agencies.
+- Court case status (from the owner's own research, December 2026, not checked by a lawyer): in 2021 the first court ruled KVK has no database right; in October 2024 the appeal court Arnhem-Leeuwarden reopened the question; on 20 January 2026 it referred questions to the EU Court of Justice. No answer is expected before 2027, and art. 7 stays unenforced until the final ruling. If KVK wins, Seinlo needs a separate arrangement with KVK. Every fact in Seinlo records its source, so KVK data can be replaced by other sources if needed.
 
 Run an import: `POST /api/jobs/ingest/kvk` with `{"plaats": "Groningen", "max": 25}` and `Authorization: Bearer <CRON_SECRET>` (a local dev server also accepts calls from the same computer).
+
+## Signals (Phase 4)
+
+A signal is one finding about one company, always with: the company, type, detection date, evidence (each item with a code, a label and often a link), source name and source URL, a confidence from 0 to 1, and metadata. Code in `src/lib/signals/`.
+
+- `inspect.ts`: reads a company website politely: robots.txt first (if the site asks bots not to read it, Seinlo stops), then the homepage, the http-to-https redirect, the sitemap and the careers page. At most about 6 requests per company. Optional Google PageSpeed score with `PAGESPEED_API_KEY` (without a key Google's shared quota is usually used up).
+- `detectors/`: one file per signal. Adding a signal = one new file plus one line in `registry.ts`.
+  - `website-health` (badge Websiteprobleem): unreachable, broken certificate, no https, not mobile friendly, slow, very heavy page, outdated copyright year.
+  - `seo-basics` (badge Vindbaarheid): hidden from Google, no title, no description, no main heading, plus minor items (sitemap, language, structured data, image descriptions).
+  - `marketing-vacancy` (badge Vacature): marketing roles on the company's own careers page. Job boards have no allowed open API, so they are not used.
+  - `growth` (badge Groei): more employees in the KVK history (at least 2 and 20% within a year), a move, a new location page on the website, growth phrases, several open jobs.
+- `engine.ts`: picks companies not checked in the last 7 days, keeps a website snapshot only when it changed, runs the detectors and stores results through `record_signal` / `close_signals`. The same finding seen again only refreshes `last_seen_at`; a changed finding replaces the old one, which stays as history; a problem that is gone is closed.
+
+Run: `POST /api/jobs/signals` with `{"max": 25}` (same permission rules as the import).
+
+## Lead scoring (Phase 5)
+
+Every score is calculated by fixed rules, not by AI, so the same facts always give the same score and every point has a written reason (`src/lib/scoring/score.ts`, method `v1`):
+
+| Part | Max | How |
+| --- | --- | --- |
+| Signals | 50 | per signal: weight of the type × fit with the agency's services × confidence × freshness (halves after 30 days for vacancies and website problems, 45 for SEO, 90 for growth); combined so extra signals add less and less |
+| Fit | 30 | sector 15 (agency sectors matched to KVK SBI codes, `dictionaries.ts`), company size 10, location 5 |
+| Evidence | 15 | number of signal types, independent sources and evidence items |
+| Feedback | -5 to +5 | the agency's thumbs up/down on earlier leads with the same signal types |
+
+Never a lead: inactive companies, companies with the KVK non-mailing mark, companies outside the agency's provinces, the agency itself, companies without current signals. Every score (also excluded ones) is stored in `lead_scores` with its parts and explanation. Companies scoring 55 or more go on today's list: at most 5 a day (freelancer and trial) or 25 (agency), within the monthly limit. Thumbs up/down are stored in `lead_feedback` with the score they were given on.
+
+Run: `POST /api/jobs/score` (optionally `{"agencyId": "..."}`; `{"includeTest": true}` scores test companies without making leads).
 
 ## Phases
 
@@ -66,9 +96,9 @@ Run an import: `POST /api/jobs/ingest/kvk` with `{"plaats": "Groningen", "max": 
 | 1 | Foundation: website, accounts, agencies with data separation, app shell | Done |
 | 2 | Onboarding: Claude reads the agency website, the agency checks and saves its profile | Done |
 | 3 | Company data: central company database, KVK source, deduplication, history | Done (KVK test environment) |
-| 4 | Free website check (Gemini, no account) | |
-| 5 | Signals engine: TenderNed, job listings, news, website health | |
-| 6 | Scoring, daily shortlist, Dutch messages | |
+| 4 | Signals engine: website health, SEO, vacancies on own website, growth | Done (tested on example and live sites, not yet on real KVK companies) |
+| 5 | Lead scoring, daily shortlist, feedback | Done (rules tested; database jobs not yet run against Supabase) |
+| 6 | Free website check (Gemini, no account), TenderNed, Dutch messages | |
 | 7 | Lead detail, timeline, change tracking, pipeline, wins | |
 | 8 | Branded audit pages with view tracking | |
 | 9 | Billing with Mollie | |
