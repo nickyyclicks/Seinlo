@@ -1,6 +1,7 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { publicOrigin } from "@/lib/url";
 
 // The link in the confirmation e-mail lands here. Two kinds of links are supported:
 // 1. Supabase's default link (PKCE): Supabase verifies the e-mail, then redirects here with ?code=...
@@ -14,9 +15,7 @@ export async function GET(request: NextRequest) {
   const errorCode = searchParams.get("error_code") ?? searchParams.get("error");
 
   const go = (path: string, fout?: string) => {
-    const url = request.nextUrl.clone();
-    url.pathname = path;
-    url.search = "";
+    const url = new URL(path, publicOrigin(request));
     if (fout) url.searchParams.set("fout", fout);
     return NextResponse.redirect(url);
   };
