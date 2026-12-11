@@ -21,3 +21,15 @@ export function publicOrigin(request: NextRequest): string {
   }
   return request.nextUrl.origin;
 }
+
+// Same, for Server Components and Server Actions (which only have the request headers).
+export function originFromHeaders(h: Headers): string {
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (host && !host.startsWith("0.0.0.0")) {
+    const proto =
+      h.get("x-forwarded-proto")?.split(",")[0].trim() ??
+      (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "";
+}

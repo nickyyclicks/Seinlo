@@ -1,20 +1,55 @@
+import { headers } from "next/headers";
 import { signOut } from "@/app/(auth)/actions";
 import { PLANS } from "@/lib/plans";
+import { createClient } from "@/lib/supabase/server";
 import { formatDate, getSession, trialDaysLeft } from "@/lib/session";
+import { originFromHeaders } from "@/lib/url";
+import { removeMember, revokeInvite } from "./actions";
+import { CopyLink, CreateInviteButton } from "./TeamControls";
 
 export const metadata = { title: "Profiel | Seinlo" };
+
+const initialsOf = (name: string) =>
+  name.split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
 
 export default async function ProfilePage() {
   const { user, fullName, role, agency } = await getSession();
   const planName = agency ? PLANS.find((p) => p.id === agency.chosen_plan)?.name : undefined;
-  const initials = fullName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const isOwner = role === "owner";
+
+  const supabase = await createClient();
+  const [{ data: members }, { data: invites }, { data: seatLimit }] = agency
+    ? await Promise.all([
+        supabase.from("agency_members").select("user_id, role").eq("agency_id", agency.id).order("created_at"),
+        isOwner
+          ? supabase
+              .from("agency_invites")
+              .select("id, token, expires_at")
+              .eq("agency_id", agency.id)
+              .is("accepted_at", null)
+              .gt("expires_at", new Date().toISOString())
+              .order("created_at")
+          : Promise.resolve({ data: [] as { id: string; token: string; expires_at: string }[] }),
+        supabase.rpc("seat_limit", { p_agency: agency.id }),
+      ])
+    : [{ data: [] }, { data: [] }, { data: 1 }];
+
+  const memberIds = (members ?? []).map((m) => m.user_id as string);
+  const { data: profiles } = memberIds.length
+    ? await supabase.from("profiles").select("id, full_name").in("id", memberIds)
+    : { data: [] };
+  const nameOf = new Map((profiles ?? []).map((p) => [p.id as string, (p.full_name as string | null) ?? "Collega"]));
+
+  const seatsUsed = (members?.length ?? 0) + (invites?.length ?? 0);
+  const limit = Number(seatLimit ?? 1);
+  const origin = originFromHeaders(await headers());
 
   return (
     <>
       <h1 className="sn-display-l">Profiel</h1>
       <section className="sn-list">
         <div className="sn-row">
-          <span className="sn-avatar sn-avatar--l">{initials}</span>
+          <span className="sn-avatar sn-avatar--l">{initialsOf(fullName)}</span>
           <div className="sn-row__main">
             <p className="sn-row__title">{fullName}</p>
             <p className="sn-row__sub">{user.email}</p>
@@ -23,7 +58,7 @@ export default async function ProfilePage() {
         <div className="sn-row">
           <div className="sn-row__main">
             <p className="sn-row__title">{agency?.name ?? "Geen bureau gevonden"}</p>
-            <p className="sn-row__sub">{role === "owner" ? "Eigenaar" : "Teamlid"}</p>
+            <p className="sn-row__sub">{isOwner ? "Eigenaar" : "Teamlid"}</p>
           </div>
         </div>
         {agency && (
@@ -39,6 +74,61 @@ export default async function ProfilePage() {
           </div>
         )}
       </section>
+
+      {agency && (
+        <section className="sn-stack">
+          <div className="sn-section">
+            <h2 className="sn-section__title">Team</h2>
+            <span className="sn-body-s sn-muted">{seatsUsed} van {limit} {limit === 1 ? "plek" : "plekken"}</span>
+          </div>
+          <div className="sn-list">
+            {(members ?? []).map((m) => {
+              const name = nameOf.get(m.user_id as string) ?? "Collega";
+              return (
+                <div key={m.user_id as string} className="sn-row">
+                  <span className="sn-avatar">{initialsOf(name)}</span>
+                  <div className="sn-row__main">
+                    <p className="sn-row__title">{m.user_id === user.id ? `${name} (jij)` : name}</p>
+                    <p className="sn-row__sub">{m.role === "owner" ? "Eigenaar" : "Teamlid"}</p>
+                  </div>
+                  {isOwner && m.role === "member" && (
+                    <form action={removeMember}>
+                      <input type="hidden" name="user_id" value={m.user_id as string} />
+                      <button className="sn-btn sn-btn--ghost sn-btn--small">Verwijder</button>
+                    </form>
+                  )}
+                </div>
+              );
+            })}
+            {(invites ?? []).map((inv) => (
+              <div key={inv.id} className="sn-row">
+                <span className="sn-avatar">?</span>
+                <div className="sn-row__main">
+                  <p className="sn-row__title">Open uitnodiging</p>
+                  <p className="sn-row__sub">Geldig tot {formatDate(inv.expires_at)}</p>
+                </div>
+                <CopyLink url={`${origin}/uitnodiging/${inv.token}`} />
+                <form action={revokeInvite}>
+                  <input type="hidden" name="id" value={inv.id} />
+                  <button className="sn-btn sn-btn--ghost sn-btn--small">Intrekken</button>
+                </form>
+              </div>
+            ))}
+          </div>
+          {isOwner &&
+            (limit > 1 ? (
+              <>
+                <CreateInviteButton disabled={seatsUsed >= limit} />
+                <p className="sn-body-s sn-muted">
+                  Stuur de link zelf naar je collega. Een link werkt één keer en blijft 7 dagen geldig.
+                </p>
+              </>
+            ) : (
+              <p className="sn-body-s sn-muted">Met Freelancer werk je alleen. Met Bureau kun je 4 collega’s uitnodigen.</p>
+            ))}
+        </section>
+      )}
+
       <form action={signOut}>
         <button className="sn-btn sn-btn--secondary">Uitloggen</button>
       </form>

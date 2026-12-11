@@ -51,7 +51,7 @@ export function SignInForm({ notice }: { notice?: string }) {
   );
 }
 
-export function SignUpForm({ plan }: { plan: "freelancer" | "agency" }) {
+export function SignUpForm({ plan, inviteToken }: { plan: "freelancer" | "agency"; inviteToken?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(signUp, {});
   if (state.sent) {
     return (
@@ -67,12 +67,15 @@ export function SignUpForm({ plan }: { plan: "freelancer" | "agency" }) {
     <form action={action} className="sn-stack">
       {state.error && <p className="sn-notice sn-notice--error" role="alert">{state.error}</p>}
       <input type="hidden" name="plan" value={plan} />
+      {inviteToken && <input type="hidden" name="invite_token" value={inviteToken} />}
       <Field label="Je naam" name="full_name" autoComplete="name" />
-      <Field label="Naam van je bureau" name="agency_name" autoComplete="organization" hint="Freelancer? Vul dan je eigen bedrijfsnaam in." />
+      {!inviteToken && (
+        <Field label="Naam van je bureau" name="agency_name" autoComplete="organization" hint="Freelancer? Vul dan je eigen bedrijfsnaam in." />
+      )}
       <Field label="E-mailadres" name="email" type="email" autoComplete="email" defaultValue={state.email} />
       <Field label="Wachtwoord" name="password" type="password" autoComplete="new-password" minLength={8} hint="Minstens 8 tekens." />
       <button className="sn-btn sn-btn--primary sn-btn--block" disabled={pending}>
-        {pending ? "Account maken…" : "Start je 14 dagen gratis"}
+        {pending ? "Account maken…" : inviteToken ? "Maak je account" : "Start je 14 dagen gratis"}
       </button>
       <p className="sn-body-s sn-muted">Geen creditcard nodig. Al een account? <Link href="/inloggen">Log in</Link></p>
     </form>

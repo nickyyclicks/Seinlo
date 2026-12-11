@@ -28,17 +28,22 @@ export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
   const fullName = text(fd, "full_name");
   const agencyName = text(fd, "agency_name");
   const plan = text(fd, "plan") === "freelancer" ? "freelancer" : "agency";
+  const inviteToken = text(fd, "invite_token");
 
-  if (!fullName || !agencyName || !email) return { error: "Vul alle velden in.", email };
+  if (!fullName || (!agencyName && !inviteToken) || !email) return { error: "Vul alle velden in.", email };
   if (password.length < 8) return { error: "Kies een wachtwoord van minstens 8 tekens.", email };
 
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const supabase = await createClient();
+  if (inviteToken) {
+    const { data: invite } = await supabase.rpc("invite_info", { p_token: inviteToken });
+    if (!invite?.length) return { error: "Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe link.", email };
+  }
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName, agency_name: agencyName, plan },
+      data: inviteToken ? { full_name: fullName, invite_token: inviteToken } : { full_name: fullName, agency_name: agencyName, plan },
       emailRedirectTo: `${origin}/auth/confirm`,
     },
   });
