@@ -28,13 +28,21 @@ Seinlo tells Dutch marketing agencies and freelancers which local companies need
 3. Add the environment variables from `.env.example` with your real values.
 4. Deploy. Every push to `main` deploys again.
 
+## Agency profile (Phase 2)
+
+New agencies land on `/app/welkom`. Seinlo reads their homepage and up to four pages about services, approach and contact (`src/lib/web/read-site.ts`, which refuses internal addresses), and Claude proposes services, audience, positioning, tone of voice, region and an ideal customer (`src/lib/ai/analyse-agency.ts`). Every finding comes with a literal quote; the server checks each quote against the page text and marks anything it cannot find. The agency reviews and edits everything before it is saved in `agency_profiles`. Each analysis, with the pages it used, is kept in `agency_analyses` (at most 10 per agency per day).
+
+Later phases read the profile with `profileFromRow`, `searchProvinces` and `profileForPrompt` in `src/lib/agency-profile.ts`.
+
+Needs `ANTHROPIC_API_KEY` (server only). Without it the analysis is switched off and agencies fill in the profile themselves.
+
 ## Phases
 
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Foundation: website, accounts, agencies with data separation, app shell | Done |
-| 2 | Free website check (Gemini, no account) | Next |
-| 3 | Onboarding: website-to-profile (Claude) | |
+| 2 | Onboarding: Claude reads the agency website, the agency checks and saves its profile | Done |
+| 3 | Free website check (Gemini, no account) | Next |
 | 4 | Signals engine: KVK, TenderNed, website health | |
 | 5 | Scoring, daily shortlist, Dutch messages | |
 | 6 | Lead detail, timeline, change tracking, pipeline, wins | |

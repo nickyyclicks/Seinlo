@@ -9,7 +9,7 @@ Next.js (App Router), plain CSS with the Seinlo design tokens, `lucide-react` ic
 ## Before building any UI
 
 1. Read `seinlo-design/DESIGN.md`.
-2. Look at every image in `seinlo-design/screens/`.
+2. The images in `seinlo-design/screens/` are only examples. Do not copy them: design every page, the dashboard included, from scratch with the rules below.
 3. Build only with the tokens and `sn-` classes from the design system. Don't invent colours, fonts or styles.
 4. The app and website are light mode only. Never add a dark mode or a theme switch, even if a library or template offers one.
 

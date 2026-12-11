@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
 import { signOut } from "@/app/(auth)/actions";
+import Link from "next/link";
+import { COMPANY_SIZES, PROFILE_COLUMNS, profileFromRow } from "@/lib/agency-profile";
 import { PLANS } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, getSession, trialDaysLeft } from "@/lib/session";
@@ -12,7 +14,7 @@ export const metadata = { title: "Profiel | Seinlo" };
 const initialsOf = (name: string) =>
   name.split(" ").filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
 
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ bureau?: string }> }) {
   const { user, fullName, role, agency } = await getSession();
   const planName = agency ? PLANS.find((p) => p.id === agency.chosen_plan)?.name : undefined;
   const isOwner = role === "owner";
@@ -43,6 +45,12 @@ export default async function ProfilePage() {
   const seatsUsed = (members?.length ?? 0) + (invites?.length ?? 0);
   const limit = Number(seatLimit ?? 1);
   const origin = originFromHeaders(await headers());
+  const { data: profileRow } = agency
+    ? await supabase.from("agency_profiles").select(PROFILE_COLUMNS).eq("agency_id", agency.id).maybeSingle()
+    : { data: null };
+  const bureau = profileFromRow(profileRow as Record<string, unknown> | null);
+  const saved = (await searchParams).bureau === "opgeslagen";
+  const sizes = COMPANY_SIZES.filter((s) => bureau.ideal_sizes.includes(s.id)).map((s) => s.label.toLowerCase());
 
   return (
     <>
@@ -74,6 +82,28 @@ export default async function ProfilePage() {
           </div>
         )}
       </section>
+
+      {agency && (
+        <section className="sn-stack">
+          <div className="sn-section">
+            <h2 className="sn-section__title">Bureauprofiel</h2>
+            <Link href="/app/welkom" className="sn-btn sn-btn--ghost sn-btn--small">{bureau.onboarded_at ? "Bewerken" : "Invullen"}</Link>
+          </div>
+          {saved && <p className="sn-notice sn-notice--ok" role="status">Je bureauprofiel is opgeslagen.</p>}
+          {bureau.onboarded_at ? (
+            <dl className="sn-list sn-profile-facts">
+              <div className="sn-row"><dt className="sn-row__sub">Diensten</dt><dd className="sn-row__title">{bureau.services.join(", ")}</dd></div>
+              <div className="sn-row"><dt className="sn-row__sub">Doelgroep</dt><dd className="sn-row__title">{bureau.target_audience}</dd></div>
+              {(bureau.ideal_sectors.length > 0 || sizes.length > 0) && (
+                <div className="sn-row"><dt className="sn-row__sub">Ideale klant</dt><dd className="sn-row__title">{[bureau.ideal_sectors.join(", "), sizes.join(", ")].filter(Boolean).join("; ")}</dd></div>
+              )}
+              <div className="sn-row"><dt className="sn-row__sub">Werkgebied</dt><dd className="sn-row__title">{bureau.whole_country ? "Heel Nederland" : bureau.provinces.join(", ")}</dd></div>
+            </dl>
+          ) : (
+            <p className="sn-body-s sn-muted">Nog niet ingevuld. Seinlo heeft dit nodig om leads voor je te zoeken.</p>
+          )}
+        </section>
+      )}
 
       {agency && (
         <section className="sn-stack">
