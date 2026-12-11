@@ -109,6 +109,21 @@ How it stays honest:
 
 Writing style: **Profiel → Schrijfstijl** stores the default je or u, a few words about the tone, and optionally a message the user wrote themselves; Claude follows its sentence length and word choice but not its content. Limits: Freelancer and trial 50 drafts per month per agency, Bureau unlimited, and at most 25 per person per day. Database: `20261215000000_outreach.sql`. Code: `src/lib/outreach/`, `src/app/app/leads/[id]/Outreach.tsx` and `outreach-actions.ts`.
 
+## Website checks (Phase 8)
+
+**Checks** in the app menu (`/app/websitechecks`), or the **Websitecheck** card on a company page, runs a real check of a prospect's homepage and gives a public link to a report in the agency's own logo and colour. Seinlo sends nothing; the user shares the link themselves.
+
+What is measured (`src/lib/audit/`), with no AI involved:
+- Google Lighthouse through PageSpeed Insights, once on a simulated phone and once on a computer (`run.ts`, `lighthouse.ts`): speed scores, loading times (LCP, FCP, TBT, CLS), page weight, image savings, tap targets, text size, contrast, link text, SEO score and the two screenshots.
+- Seinlo's own reading of the homepage (the Phase 4 `inspectWebsite`, so robots.txt is respected): https and redirect, title, description, h1, noindex, alt texts, language, canonical, structured data, Open Graph, sitemap and server response time.
+- `build.ts` turns this into checks with a status (good, could be better, needs attention, not measured) and up to three recommendations from fixed Dutch templates that quote the measured value and the threshold. Fewer than three are shown when the site has fewer problems. What could not be measured is marked as such, never guessed.
+
+The public page is `/check/[token]` (a 64-character random code; not indexed by search engines; no referrer passed on). Branding comes from **Profiel → Huisstijl voor websitechecks**: logo (PNG, JPG or WebP up to 300 kB), colour, website, e-mail and phone. Light colours are kept out of text automatically so the page stays readable.
+
+View tracking: each visit by a person counts once per half hour. Link previews and bots don't count, and nor do logged-in members of the agency (they see a note instead). No IP address is stored, only a one-way code. The list shows how often and when a check was last opened.
+
+Limits: Freelancer and trial 20 checks per month per agency, Bureau unlimited, at most 30 per person per day. A check takes about 15 to 60 seconds. `PAGESPEED_API_KEY` is needed in practice. Database: `20261216000000_audits.sql`.
+
 ## Phases
 
 | Phase | What | Status |
@@ -121,6 +136,6 @@ Writing style: **Profiel → Schrijfstijl** stores the default je or u, a few wo
 | 6 | Leads list with search and filters, company pages with timeline, pipeline (CRM) | Done (tested with sample data; waits for real leads) |
 | 6b | Free website check (Gemini, no account), TenderNed, Dutch messages | |
 | 7 | Personal outreach drafts: first message, follow-up, call script, je/u, writing style, fact checks | Done (tested with sample data and the real AI) |
-| 8 | Branded audit pages with view tracking | |
+| 8 | Branded website checks: real Lighthouse and homepage measurements, three recommendations, public link, view tracking | Done (tested on live sites; database rules tested locally) |
 | 9 | Billing with Mollie | |
 | 10 | Morning email, shared insights, hiring and growth signals | |

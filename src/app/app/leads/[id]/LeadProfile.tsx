@@ -7,11 +7,15 @@ import { buildTimeline, dayText, type DetailSignal } from "@/lib/leads-shared";
 import type { OutreachDraft } from "@/lib/outreach/store";
 import { LeadControls } from "./LeadControls";
 import { Outreach } from "./Outreach";
+import { LeadAudit } from "./LeadAudit";
+import type { AuditListItem } from "@/lib/audit/store";
 
 const nl = (v: number) => String(v).replace(".", ",");
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-export function LeadProfile({ d, userId, draft, defaultFormality }: { d: LeadDetail; userId: string | null; draft: OutreachDraft | null; defaultFormality: "je" | "u" }) {
+export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin }: {
+  d: LeadDetail; userId: string | null; draft: OutreachDraft | null; defaultFormality: "je" | "u"; audits: AuditListItem[]; origin: string;
+}) {
   const { lead, company } = d;
   const open = d.signals.filter((s) => !s.resolvedAt);
   const past = d.signals.filter((s) => s.resolvedAt);
@@ -107,6 +111,7 @@ export function LeadProfile({ d, userId, draft, defaultFormality }: { d: LeadDet
         <aside className="sn-stack sn-leadpage__side" aria-label="Pijplijn en bedrijfsgegevens">
           <LeadControls leadId={lead.id} status={lead.status} feedback={lead.feedback} notes={lead.notes} dealValueCents={lead.dealValueCents}
             assignedTo={lead.assignedTo} team={d.team} userId={userId} />
+          <LeadAudit leadId={lead.id} audits={audits} origin={origin} hasWebsite={!!company.website} blocked={company.nonMailing} />
 
           <section className="sn-card sn-stack sn-stack--s" aria-labelledby="h-company">
             <h2 id="h-company" className="sn-section__title">Bedrijfsgegevens</h2>

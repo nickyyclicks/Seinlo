@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Columns3, ListChecks, Sun, User } from "lucide-react";
+import { Columns3, Gauge, ListChecks, Sun, User } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 // Only pages that exist are listed. Overzicht and Volgen are added in their own phases.
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/app", label: "Vandaag", Icon: Sun },
   { href: "/app/leads", label: "Leads", Icon: ListChecks },
   { href: "/app/pijplijn", label: "Pijplijn", Icon: Columns3 },
+  { href: "/app/websitechecks", label: "Checks", Icon: Gauge },
   { href: "/app/profiel", label: "Profiel", Icon: User },
 ];
 

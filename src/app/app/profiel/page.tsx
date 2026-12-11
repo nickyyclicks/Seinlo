@@ -9,6 +9,7 @@ import { originFromHeaders } from "@/lib/url";
 import { removeMember, revokeInvite } from "./actions";
 import { CopyLink, CreateInviteButton } from "./TeamControls";
 import { WritingStyleForm } from "./WritingStyleForm";
+import { BrandingForm } from "./BrandingForm";
 
 export const metadata = { title: "Profiel | Seinlo" };
 
@@ -53,6 +54,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   // Asked separately, so the rest of the profile still shows if this column is not there yet.
   const { data: styleRow } = agency
     ? await supabase.from("agency_profiles").select("writing_sample").eq("agency_id", agency.id).maybeSingle()
+    : { data: null };
+  const { data: brandRow } = agency
+    ? await supabase.from("agency_profiles").select("brand_color, logo_data, contact_email, contact_phone").eq("agency_id", agency.id).maybeSingle()
     : { data: null };
   const saved = (await searchParams).bureau === "opgeslagen";
   const sizes = COMPANY_SIZES.filter((s) => bureau.ideal_sizes.includes(s.id)).map((s) => s.label.toLowerCase());
@@ -117,6 +121,23 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </div>
           <p className="sn-body-s sn-muted">Seinlo schrijft eerste berichten in jouw stijl. Hoe meer je hier invult, hoe meer ze klinken alsof je ze zelf schreef.</p>
           <WritingStyleForm tone={bureau.tone} sample={(styleRow?.writing_sample as string | null) ?? ""} formality={bureau.default_formality} />
+        </section>
+      )}
+
+      {agency && (
+        <section className="sn-stack sn-stack--s" aria-labelledby="h-brand">
+          <div className="sn-section">
+            <h2 id="h-brand" className="sn-section__title">Huisstijl voor websitechecks</h2>
+          </div>
+          <p className="sn-body-s sn-muted">Je websitechecks verschijnen in je eigen logo en kleur, met je contactgegevens eronder.</p>
+          <BrandingForm
+            color={(brandRow?.brand_color as string | null) ?? null}
+            logo={(brandRow?.logo_data as string | null) ?? null}
+            email={(brandRow?.contact_email as string | null) ?? ""}
+            phone={(brandRow?.contact_phone as string | null) ?? ""}
+            website={bureau.website}
+            agencyName={agency.name}
+          />
         </section>
       )}
 
