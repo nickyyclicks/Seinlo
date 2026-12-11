@@ -50,7 +50,7 @@ export default function HomePage() {
               <div className="sn-lead__top">
                 <div>
                   <p className="sn-label sn-muted">Voorbeeld</p>
-                  <h2 className="sn-lead__name">Fysio Noorderplantsoen</h2>
+                  <h2 className="sn-lead__name">Fysio Noorder&shy;plantsoen</h2>
                   <p className="sn-lead__place">Groningen, fysiotherapie</p>
                 </div>
                 <Strength score={87} />
