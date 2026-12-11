@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { SignalBadge, SIGNAL_LABELS, type SignalType } from "@/components/SignalBadge";
@@ -58,7 +59,7 @@ function LeadRow({ lead, hot }: { lead: TodayLead; hot: boolean }) {
       <div className="sn-row sn-today__lead">
         <Strength score={lead.score} hot={hot} />
         <div className="sn-row__main">
-          <p className="sn-row__title">{lead.name}</p>
+          <p className="sn-row__title"><Link href={`/app/leads/${lead.id}`} className="sn-board__link">{lead.name}</Link></p>
           <p className="sn-row__sub">{lead.reason}</p>
         </div>
         <span className="sn-today__lead-badges">

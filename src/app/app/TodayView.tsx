@@ -50,7 +50,7 @@ export function TodayView({ date, greeting, firstName, justOnboarded, leads, pip
         </section>
 
         <section className="sn-stack sn-stack--s" aria-labelledby="h-leads">
-          <div className="sn-section"><h2 id="h-leads" className="sn-section__title">Leads van vandaag</h2></div>
+          <div className="sn-section"><h2 id="h-leads" className="sn-section__title">Leads van vandaag</h2><Link href="/app/leads" className="sn-link sn-body-s">Alle leads</Link></div>
           {leads.length > 0 ? (
             <TodayLeads leads={leads} />
           ) : (
@@ -69,7 +69,7 @@ export function TodayView({ date, greeting, firstName, justOnboarded, leads, pip
         </section>
 
         <section className="sn-stack sn-stack--s" aria-labelledby="h-pipe">
-          <div className="sn-section"><h2 id="h-pipe" className="sn-section__title">Je pijplijn</h2></div>
+          <div className="sn-section"><h2 id="h-pipe" className="sn-section__title">Je pijplijn</h2><Link href="/app/pijplijn" className="sn-link sn-body-s">Open pijplijn</Link></div>
           <div className="sn-stats">
             <Stat dot="signal" label="Nieuw" value={String(pipeline.new)} />
             <Stat dot="sun" label="Benaderd" value={String(pipeline.contacted)} />
@@ -85,7 +85,7 @@ export function TodayView({ date, greeting, firstName, justOnboarded, leads, pip
             <div className="sn-lead__top">
               <div>
                 <p className="sn-body-s sn-muted">Beste lead van vandaag</p>
-                <h2 className="sn-lead__name">{top.name}</h2>
+                <h2 className="sn-lead__name"><Link href={`/app/leads/${top.id}`} className="sn-board__link">{top.name}</Link></h2>
                 {top.place && <p className="sn-lead__place">{top.place}</p>}
               </div>
               <Strength score={top.score} hot />

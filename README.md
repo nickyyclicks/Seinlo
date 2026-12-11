@@ -89,6 +89,15 @@ Never a lead: inactive companies, companies with the KVK non-mailing mark, compa
 
 Run: `POST /api/jobs/score` (optionally `{"agencyId": "..."}`; `{"includeTest": true}` scores test companies without making leads).
 
+## Leads and pipeline (Phase 6)
+
+- **Vandaag** (`/app`): today's recommended leads, each linking to its company page.
+- **Leads** (`/app/leads`): every lead the agency ever got, with search (company, place, reason; accents ignored), filters (status, signal, "Opgepakt door mij" for teams), sorting (score, newest, last updated, name) and 50 at a time. Filters live in the web address, so a filtered list can be bookmarked or shared with a colleague.
+- **Company page** (`/app/leads/[id]`): why the company is interesting and how the score was built, current and earlier signals with links to every piece of evidence, the company timeline (signals found and gone, KVK changes, every pipeline step and who did it), company details with the KVK fetch date and mandatory sentence, a warning for the non-mailing mark, and the pipeline card: status, who picks it up, deal value when won, notes, thumbs up/down.
+- **Pijplijn** (`/app/pijplijn`): Nieuw, Benaderd, Gesprek, Gewonnen, Verloren. Each card has a menu to move it to another step (works with keyboard and touch).
+
+Each agency only ever sees and changes its own leads; the same company can be a lead for two agencies, each with its own status. The database (`20261214000000_crm.sql`) records every status change, assignment and deal value in `lead_events` with who did it; users cannot write or edit that history. A lead can only be given to someone in the same agency. Code: `src/lib/leads.ts` (loading), `src/lib/leads-shared.ts` (filters, sorting, timeline), `src/app/app/leads/actions.ts` (saving).
+
 ## Phases
 
 | Phase | What | Status |
@@ -98,7 +107,8 @@ Run: `POST /api/jobs/score` (optionally `{"agencyId": "..."}`; `{"includeTest": 
 | 3 | Company data: central company database, KVK source, deduplication, history | Done (KVK test environment) |
 | 4 | Signals engine: website health, SEO, vacancies on own website, growth | Done (tested on example and live sites, not yet on real KVK companies) |
 | 5 | Lead scoring, daily shortlist, feedback | Done (rules tested; database jobs not yet run against Supabase) |
-| 6 | Free website check (Gemini, no account), TenderNed, Dutch messages | |
+| 6 | Leads list with search and filters, company pages with timeline, pipeline (CRM) | Done (tested with sample data; waits for real leads) |
+| 6b | Free website check (Gemini, no account), TenderNed, Dutch messages | |
 | 7 | Lead detail, timeline, change tracking, pipeline, wins | |
 | 8 | Branded audit pages with view tracking | |
 | 9 | Billing with Mollie | |

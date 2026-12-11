@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sun, User } from "lucide-react";
+import { Columns3, ListChecks, Sun, User } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
-// Only pages that exist are listed. Pijplijn, Overzicht and Volgen are added in their own phases.
+// Only pages that exist are listed. Overzicht and Volgen are added in their own phases.
 const ITEMS = [
   { href: "/app", label: "Vandaag", Icon: Sun },
+  { href: "/app/leads", label: "Leads", Icon: ListChecks },
+  { href: "/app/pijplijn", label: "Pijplijn", Icon: Columns3 },
   { href: "/app/profiel", label: "Profiel", Icon: User },
 ];
 
@@ -15,7 +17,8 @@ export type NavAgency = { name: string; initials: string; status: string; todayC
 
 function useCurrent() {
   const path = usePathname();
-  return (href: string) => (path === href ? "page" : undefined);
+  // Vandaag only on its own page; the others also while one of their sub-pages is open (a lead).
+  return (href: string) => (path === href || (href !== "/app" && path.startsWith(`${href}/`)) ? "page" : undefined);
 }
 
 export function SideNav({ agency }: { agency: NavAgency | null }) {

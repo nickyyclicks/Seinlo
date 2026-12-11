@@ -87,7 +87,11 @@ Every signal type has its own shape and pastel, always shown with a word:
 | `sn-sidenav` (`__logo`, `__item[aria-current]`, `__count`, `__foot`, `__agency`) | Desktop app navigation, with the agency and its plan at the bottom |
 | `sn-topbar` (`__logo`, `__links`, `__actions`) | Website header |
 | `sn-stats` > `sn-stat` (`__label`, `__value`, `__delta`) | Number tiles on the dashboard |
-| `sn-board` > `sn-board__col` (`__head`, `__card`, `__name`, `__meta`) | Pipeline: Nieuw, Benaderd, Gesprek, Gewonnen |
+| `sn-board` > `sn-board__col` (`__head`, `__card`, `__name`, `__meta`), `sn-board--5` | Pipeline: Nieuw, Benaderd, Gesprek, Gewonnen, Verloren (`--5` scrolls sideways on small screens) |
+| `sn-status` with an `sn-dot` | Pipeline step as dot plus word. Dots: Nieuw signal, Benaderd sun, Gesprek rose, Gewonnen mint, Verloren `sn-dot--muted` |
+| `sn-toolbar` (`__search`, `__select`) | Search box plus selects above a list |
+| `sn-link` | Text link in running text (signal ink, underlined) |
+| `sn-visually-hidden` | Text only for screen readers |
 | `sn-bars` (`__bar`, `__bar--now`, `__fill`, `__val`), `sn-bars__labels` | Simple bar chart from real data |
 | `sn-dot` (`--beacon`, `--mint`, `--sun`, `--rose`, `--sky`) | Shape dot for legends and column heads |
 | Type: `sn-display-xl`, `sn-display-l`, `sn-heading`, `sn-title`, `sn-body`, `sn-body-s`, `sn-muted`, `sn-label` | Text styles |
