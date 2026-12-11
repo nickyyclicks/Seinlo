@@ -8,6 +8,7 @@ import { formatDate, getSession, trialDaysLeft } from "@/lib/session";
 import { originFromHeaders } from "@/lib/url";
 import { removeMember, revokeInvite } from "./actions";
 import { CopyLink, CreateInviteButton } from "./TeamControls";
+import { WritingStyleForm } from "./WritingStyleForm";
 
 export const metadata = { title: "Profiel | Seinlo" };
 
@@ -49,6 +50,10 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     ? await supabase.from("agency_profiles").select(PROFILE_COLUMNS).eq("agency_id", agency.id).maybeSingle()
     : { data: null };
   const bureau = profileFromRow(profileRow as Record<string, unknown> | null);
+  // Asked separately, so the rest of the profile still shows if this column is not there yet.
+  const { data: styleRow } = agency
+    ? await supabase.from("agency_profiles").select("writing_sample").eq("agency_id", agency.id).maybeSingle()
+    : { data: null };
   const saved = (await searchParams).bureau === "opgeslagen";
   const sizes = COMPANY_SIZES.filter((s) => bureau.ideal_sizes.includes(s.id)).map((s) => s.label.toLowerCase());
 
@@ -102,6 +107,16 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           ) : (
             <p className="sn-body-s sn-muted">Nog niet ingevuld. Seinlo heeft dit nodig om leads voor je te zoeken.</p>
           )}
+        </section>
+      )}
+
+      {agency && (
+        <section className="sn-stack sn-stack--s" aria-labelledby="h-style">
+          <div className="sn-section">
+            <h2 id="h-style" className="sn-section__title">Schrijfstijl</h2>
+          </div>
+          <p className="sn-body-s sn-muted">Seinlo schrijft eerste berichten in jouw stijl. Hoe meer je hier invult, hoe meer ze klinken alsof je ze zelf schreef.</p>
+          <WritingStyleForm tone={bureau.tone} sample={(styleRow?.writing_sample as string | null) ?? ""} formality={bureau.default_formality} />
         </section>
       )}
 

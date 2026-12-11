@@ -624,3 +624,16 @@ a.sn-chip { text-decoration: none; }
   .sn-board--5 { grid-template-columns: repeat(5, 82%); scroll-snap-type: x mandatory; }
   .sn-board--5 > .sn-board__col { scroll-snap-align: start; }
 }
+
+/* Phase 7: outreach drafts on the lead page */
+.sn-outreach { gap: var(--space-4); }
+.sn-outreach__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.sn-outreach__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 44px; }
+.sn-outreach__label { font-size: 14px; line-height: 20px; font-weight: 600; margin: 0; }
+.sn-outreach__why { background: var(--paper); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
+.sn-outreach__text { font-size: 16px; line-height: 24px; }
+.sn-outreach__warnings { margin: var(--space-1) 0 0; padding-left: var(--space-4); }
+.sn-outreach__save { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.sn-outreach__save p { margin: 0; }
+.sn-field > .sn-seg { align-self: flex-start; }
+.sn-outreach .sn-notice--warn p { margin: 0; }

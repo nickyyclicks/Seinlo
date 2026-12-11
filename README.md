@@ -98,6 +98,17 @@ Run: `POST /api/jobs/score` (optionally `{"agencyId": "..."}`; `{"includeTest": 
 
 Each agency only ever sees and changes its own leads; the same company can be a lead for two agencies, each with its own status. The database (`20261214000000_crm.sql`) records every status change, assignment and deal value in `lead_events` with who did it; users cannot write or edit that history. A lead can only be given to someone in the same agency. Code: `src/lib/leads.ts` (loading), `src/lib/leads-shared.ts` (filters, sorting, timeline), `src/app/app/leads/actions.ts` (saving).
 
+## Outreach drafts (Phase 7)
+
+On each company page, **Eerste contact** writes four things for that one lead: a short explanation of why the company is relevant now (for the user), a first message with subject line, a follow-up and a short call script. Each comes in a je version and a u version; the toggle switches instantly. Everything can be edited, saved and copied. Seinlo never sends anything and there is no bulk sending: people copy the text and send it themselves.
+
+How it stays honest:
+- Claude (`claude-opus-5-5`) only gets a numbered fact sheet built from the lead's open signals, their evidence and a few KVK facts (`src/lib/outreach/facts.ts`), plus the sender's profile. It must cite the facts it used.
+- The server checks every draft (`src/lib/outreach/check.ts`): unknown fact ids, numbers or websites not in the facts, sales clichés and promised results, exclamation marks, emoji, long dashes, placeholders like [naam], je and u mixed up, and length. If anything is flagged, Claude gets one more try with the problems listed; whatever is still flagged is shown above the draft. The facts used are listed under the draft with links.
+- No drafts for companies with the KVK non-mailing mark (checked in the server action and again by the database), and none for leads without an open signal.
+
+Writing style: **Profiel → Schrijfstijl** stores the default je or u, a few words about the tone, and optionally a message the user wrote themselves; Claude follows its sentence length and word choice but not its content. Limits: Freelancer and trial 50 drafts per month per agency, Bureau unlimited, and at most 25 per person per day. Database: `20261215000000_outreach.sql`. Code: `src/lib/outreach/`, `src/app/app/leads/[id]/Outreach.tsx` and `outreach-actions.ts`.
+
 ## Phases
 
 | Phase | What | Status |
@@ -109,7 +120,7 @@ Each agency only ever sees and changes its own leads; the same company can be a 
 | 5 | Lead scoring, daily shortlist, feedback | Done (rules tested; database jobs not yet run against Supabase) |
 | 6 | Leads list with search and filters, company pages with timeline, pipeline (CRM) | Done (tested with sample data; waits for real leads) |
 | 6b | Free website check (Gemini, no account), TenderNed, Dutch messages | |
-| 7 | Lead detail, timeline, change tracking, pipeline, wins | |
+| 7 | Personal outreach drafts: first message, follow-up, call script, je/u, writing style, fact checks | Done (tested with sample data and the real AI) |
 | 8 | Branded audit pages with view tracking | |
 | 9 | Billing with Mollie | |
 | 10 | Morning email, shared insights, hiring and growth signals | |

@@ -4,12 +4,14 @@ import { SignalBadge } from "@/components/SignalBadge";
 import { Strength } from "@/components/Strength";
 import type { LeadDetail } from "@/lib/leads";
 import { buildTimeline, dayText, type DetailSignal } from "@/lib/leads-shared";
+import type { OutreachDraft } from "@/lib/outreach/store";
 import { LeadControls } from "./LeadControls";
+import { Outreach } from "./Outreach";
 
 const nl = (v: number) => String(v).replace(".", ",");
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-export function LeadProfile({ d, userId }: { d: LeadDetail; userId: string | null }) {
+export function LeadProfile({ d, userId, draft, defaultFormality }: { d: LeadDetail; userId: string | null; draft: OutreachDraft | null; defaultFormality: "je" | "u" }) {
   const { lead, company } = d;
   const open = d.signals.filter((s) => !s.resolvedAt);
   const past = d.signals.filter((s) => s.resolvedAt);
@@ -73,6 +75,13 @@ export function LeadProfile({ d, userId }: { d: LeadDetail; userId: string | nul
               </details>
             )}
           </section>
+
+          <Outreach
+            leadId={lead.id}
+            initial={draft}
+            defaultFormality={defaultFormality}
+            blocked={company.nonMailing ? "non_mailing" : open.length === 0 ? "no_signals" : null}
+          />
 
           <section className="sn-stack sn-stack--s" aria-labelledby="h-timeline">
             <div className="sn-section"><h2 id="h-timeline" className="sn-section__title">Tijdlijn</h2></div>

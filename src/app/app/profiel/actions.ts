@@ -32,3 +32,25 @@ export async function removeMember(fd: FormData) {
   await supabase.from("agency_members").delete().eq("agency_id", agency.id).eq("user_id", String(fd.get("user_id")));
   revalidatePath("/app/profiel");
 }
+
+export type StyleState = { error?: string; saved?: boolean };
+
+// The writing style Seinlo follows when it drafts outreach: a few words about the tone, the
+// default je or u, and an optional example of something the user wrote themselves.
+export async function saveWritingStyle(_prev: StyleState, fd: FormData): Promise<StyleState> {
+  const { agency } = await getSession();
+  if (!agency) return { error: "Je account hoort nog niet bij een bureau." };
+  const tone = String(fd.get("tone") ?? "").trim();
+  const sample = String(fd.get("writing_sample") ?? "").trim();
+  const formality = fd.get("default_formality") === "u" ? "u" : "je";
+  if (tone.length > 500) return { error: "Houd de omschrijving van je toon onder de 500 tekens." };
+  if (sample.length > 3000) return { error: "Het schrijfvoorbeeld mag maximaal 3000 tekens zijn." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("agency_profiles")
+    .update({ tone: tone || null, writing_sample: sample || null, default_formality: formality })
+    .eq("agency_id", agency.id);
+  if (error) return { error: "Opslaan lukte niet. Probeer het opnieuw." };
+  revalidatePath("/app/profiel");
+  return { saved: true };
+}
