@@ -103,16 +103,16 @@ export async function analyseAgencySite(pages: Page[]): Promise<AnalysisResult> 
       messages: [{ role: "user", content: `Dit zijn de pagina's van de website:\n\n${content}` }],
     });
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) throw new AnalysisError("De Claude-sleutel klopt niet. Controleer ANTHROPIC_API_KEY.");
-    if (e instanceof Anthropic.RateLimitError) throw new AnalysisError("Claude heeft het even druk. Probeer het over een minuut opnieuw.");
-    if (e instanceof Anthropic.APIError) throw new AnalysisError(`Claude gaf een fout (${e.status ?? "verbinding"}). Probeer het zo nog eens.`);
+    if (e instanceof Anthropic.AuthenticationError) throw new AnalysisError("De analyse is niet goed ingesteld. Vul je profiel voor nu zelf in.");
+    if (e instanceof Anthropic.RateLimitError) throw new AnalysisError("Seinlo heeft het even druk. Probeer het over een minuut opnieuw.");
+    if (e instanceof Anthropic.APIError) throw new AnalysisError(`Het lezen van je website lukte niet (${e.status ?? "verbinding"}). Probeer het zo nog eens.`);
     throw e;
   }
 
-  if (response.stop_reason === "refusal") throw new AnalysisError("Claude kon deze website niet analyseren. Vul je profiel zelf in.");
+  if (response.stop_reason === "refusal") throw new AnalysisError("Seinlo kon deze website niet lezen. Vul je profiel zelf in.");
   if (response.stop_reason === "max_tokens") throw new AnalysisError("De analyse werd te lang. Probeer het opnieuw.");
   const out = response.parsed_output;
-  if (!out) throw new AnalysisError("Claude gaf geen bruikbaar antwoord. Probeer het opnieuw.");
+  if (!out) throw new AnalysisError("Het lezen van je website gaf geen bruikbaar resultaat. Probeer het opnieuw.");
 
   const check = checker(pages);
   const seen = new Set<string>();

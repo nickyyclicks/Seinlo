@@ -90,7 +90,7 @@ export function Onboarding({ agencyName, initial, aiAvailable }: { agencyName: s
           <>
             <ol className="sn-ob-how" aria-label="Zo werkt het">
               <li><span className="sn-ob-how__num">1</span><span>We lezen je homepage en tot vier pagina&apos;s over je diensten, je werkwijze en contact.</span></li>
-              <li><span className="sn-ob-how__num">2</span><span>Claude stelt je profiel voor en laat bij alles zien op welke zin van je site het steunt.</span></li>
+              <li><span className="sn-ob-how__num">2</span><span>Seinlo stelt je profiel voor en laat bij alles zien op welke zin van je site het steunt.</span></li>
               <li><span className="sn-ob-how__num">3</span><span>Jij past aan wat niet klopt. Pas na jouw akkoord gebruikt Seinlo het.</span></li>
             </ol>
             <p className="sn-body-s">
@@ -145,7 +145,7 @@ function Review({ profile, setProfile, analysis, editing, onReanalyse }: {
         <h1 className="sn-display-l">{editing ? "Wat Seinlo over je weet" : "Klopt dit?"}</h1>
         <p className="sn-lead-text sn-muted">
           {analysis
-            ? `Claude las ${analysis.pages.length} pagina${analysis.pages.length === 1 ? "" : "'s"} van ${hostOf(analysis.website)}. Pas aan wat niet klopt, daarna zoekt Seinlo op basis van dit profiel.`
+            ? `Seinlo las ${analysis.pages.length} pagina${analysis.pages.length === 1 ? "" : "'s"} van ${hostOf(analysis.website)}. Pas aan wat niet klopt, daarna zoekt Seinlo op basis van dit profiel.`
             : "Seinlo zoekt en beoordeelt leads op basis van dit profiel. Hoe preciezer je bent, hoe beter de leads passen."}
         </p>
       </header>
@@ -161,7 +161,7 @@ function Review({ profile, setProfile, analysis, editing, onReanalyse }: {
             {services}
             {extraServices.length > 0 && (
               <div className="sn-stack sn-stack--s">
-                <p className="sn-body-s sn-muted">Claude noemde ook deze diensten, maar ze staan niet letterlijk op je site. Voeg ze toe als ze kloppen.</p>
+                <p className="sn-body-s sn-muted">Seinlo denkt dat je ook deze diensten aanbiedt, maar ze staan niet letterlijk op je site. Voeg ze toe als ze kloppen.</p>
                 <div className="sn-chips">
                   {extraServices.map((s) => (
                     <button key={s.name} type="button" className="sn-chip" onClick={() => set("services", [...profile.services, s.name])}>
@@ -176,7 +176,7 @@ function Review({ profile, setProfile, analysis, editing, onReanalyse }: {
 
           <section className="sn-ob-part" aria-labelledby="h-ideal">
             <h2 id="h-ideal" className="sn-section__title">Wie je wilt bereiken</h2>
-            {r && <p className="sn-body-s sn-muted">Voorstel van Claude. {r.ideal_customers.reasoning}</p>}
+            {r && <p className="sn-body-s sn-muted">Voorstel van Seinlo. {r.ideal_customers.reasoning}</p>}
             <TagList label="Sectoren" values={profile.ideal_sectors} onChange={(v) => set("ideal_sectors", v)} placeholder="Bijvoorbeeld: horeca" max={20} />
             <div className="sn-field">
               <span className="sn-field__label" id="sizes-label">Bedrijfsgrootte</span>
@@ -294,7 +294,7 @@ function Reading() {
     <div className="sn-ob-reading" role="status" aria-live="polite">
       <span className="sn-ob-reading__dots" aria-hidden="true"><i /><i /><i /></span>
       <div>
-        <p className="sn-title">Claude leest je website</p>
+        <p className="sn-title">Seinlo leest je website</p>
         <p className="sn-body-s sn-muted">Meestal duurt dit 20 tot 60 seconden. Je kunt deze pagina open laten. ({seconds} s)</p>
       </div>
     </div>
@@ -359,11 +359,11 @@ function TagList({ label, values, onChange, placeholder, max, error }: {
 
 // Shows where on the website each finding came from, so every suggestion can be checked.
 function Sources({ quotes }: { quotes: CheckedQuote[] }) {
-  if (quotes.length === 0) return <p className="sn-body-s sn-muted">Hier vond Claude niets over op je website.</p>;
+  if (quotes.length === 0) return <p className="sn-body-s sn-muted">Hier vond Seinlo niets over op je website.</p>;
   const verified = quotes.filter((q) => q.verified).length;
   return (
     <details className="sn-sources">
-      <summary>Waar Claude dit vond ({verified} van {quotes.length} letterlijk op je site)</summary>
+      <summary>Waar Seinlo dit vond ({verified} van {quotes.length} letterlijk op je site)</summary>
       <ul>
         {quotes.map((q, i) => (
           <li key={i}>
