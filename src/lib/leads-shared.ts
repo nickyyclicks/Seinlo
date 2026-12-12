@@ -149,3 +149,25 @@ export function dayText(iso: string, now = new Date(), short = false) {
   }
   return new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: tz }).format(new Date(iso));
 }
+
+// ---------- Phase 9: reasons ----------
+export const LOST_REASONS = {
+  no_reply: "Geen reactie",
+  no_budget: "Geen budget",
+  chose_other: "Koos een ander bureau",
+  not_now: "Nu niet, misschien later",
+  not_a_fit: "Past niet bij ons",
+  other: "Iets anders",
+} as const;
+export type LostReason = keyof typeof LOST_REASONS;
+
+export const FEEDBACK_REASONS = {
+  wrong_sector: "Verkeerde branche",
+  too_small: "Te klein",
+  too_big: "Te groot",
+  too_far: "Te ver weg",
+  has_agency: "Heeft al een bureau",
+  signal_wrong: "Signaal klopt niet",
+  other: "Iets anders",
+} as const;
+export type FeedbackReason = keyof typeof FEEDBACK_REASONS;

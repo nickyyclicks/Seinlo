@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SignalType } from "@/components/SignalBadge";
-import type { DetailSignal, EvidenceLink, FieldChange, LeadEvent, LeadListItem, LeadStatus } from "./leads-shared";
+import type { DetailSignal, EvidenceLink, FieldChange, LeadEvent, FeedbackReason, LeadListItem, LeadStatus, LostReason } from "./leads-shared";
 
 // Loads an agency's leads and a single lead's company profile. Always with the logged-in user's
 // database client, so the security rules decide what is visible: only the agency's own leads, and
@@ -53,7 +53,7 @@ async function signalTypes(db: SupabaseClient, ids: string[]) {
 
 export type LeadDetail = {
   lead: {
-    id: string; score: number; reason: string; status: LeadStatus; feedback: 1 | -1 | null; notes: string; dealValueCents: number | null;
+    id: string; score: number; reason: string; status: LeadStatus; feedback: 1 | -1 | null; notes: string; dealValueCents: number | null; lostReason: LostReason | null; feedbackReason: FeedbackReason | null;
     assignedTo: string | null; createdAt: string; why: { label: string; points: number; max: number; lines: string[] }[] | null; scoredAt: string | null;
   };
   company: {
@@ -70,12 +70,12 @@ export type LeadDetail = {
 export async function getLeadDetail(db: SupabaseClient, agencyId: string, leadId: string): Promise<LeadDetail | null> {
   const { data: l } = await db
     .from("leads")
-    .select("id, company_id, score, reason, status, feedback, notes, deal_value_cents, assigned_to, created_at, stored:lead_scores!leads_score_id_fkey(components, computed_at)")
+    .select("id, company_id, score, reason, status, feedback, notes, deal_value_cents, assigned_to, created_at, lost_reason, feedback_reason, stored:lead_scores!leads_score_id_fkey(components, computed_at)")
     .eq("agency_id", agencyId).eq("id", leadId).maybeSingle();
   if (!l) return null;
   const lead = l as unknown as {
     id: string; company_id: string; score: number; reason: string; status: LeadStatus; feedback: 1 | -1 | null; notes: string | null;
-    deal_value_cents: number | null; assigned_to: string | null; created_at: string;
+    deal_value_cents: number | null; assigned_to: string | null; created_at: string; lost_reason: LostReason | null; feedback_reason: FeedbackReason | null;
     stored: { components: { parts?: LeadDetail["lead"]["why"] }; computed_at: string } | null;
   };
 
@@ -96,6 +96,7 @@ export async function getLeadDetail(db: SupabaseClient, agencyId: string, leadId
     lead: {
       id: lead.id, score: lead.score, reason: lead.reason, status: lead.status, feedback: lead.feedback, notes: lead.notes ?? "",
       dealValueCents: lead.deal_value_cents, assignedTo: lead.assigned_to, createdAt: lead.created_at,
+      lostReason: lead.lost_reason, feedbackReason: lead.feedback_reason,
       why: lead.stored?.components.parts ?? null, scoredAt: lead.stored?.computed_at ?? null,
     },
     company: {

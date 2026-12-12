@@ -110,6 +110,7 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
 
         <aside className="sn-stack sn-leadpage__side" aria-label="Pijplijn en bedrijfsgegevens">
           <LeadControls leadId={lead.id} status={lead.status} feedback={lead.feedback} notes={lead.notes} dealValueCents={lead.dealValueCents}
+            lostReason={lead.lostReason} feedbackReason={lead.feedbackReason}
             assignedTo={lead.assignedTo} team={d.team} userId={userId} />
           <LeadAudit leadId={lead.id} audits={audits} origin={origin} hasWebsite={!!company.website} blocked={company.nonMailing} />
 

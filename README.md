@@ -124,6 +124,19 @@ View tracking: each visit by a person counts once per half hour. Link previews a
 
 Limits: Freelancer and trial 20 checks per month per agency, Bureau unlimited, at most 30 per person per day. A check takes about 15 to 60 seconds. `PAGESPEED_API_KEY` is needed in practice. Database: `20261216000000_audits.sql`.
 
+## Win intelligence (Phase 9)
+
+**Resultaten** in the app menu (`/app/resultaten`) shows what an agency won with Seinlo leads and which leads tend to turn into work.
+
+- Won and lost: set on a lead in the pipeline card. A lost lead can get a reason (no reply, no budget, chose another agency, not now, not a fit, other). A won lead gets its deal value, as before.
+- Revenue: the deal values of won Seinlo leads, in total and for this year, with the average deal and the median days to a win. Won leads without an amount are mentioned separately so the total is never inflated.
+- Feedback: thumbs up or down as before; a thumbs down can now carry a reason (wrong sector, too small, too big, too far, already has an agency, signal wrong).
+- Own conversion: per signal, sector (KVK section), number of employees, Seinlo score band and website check (made, viewed or none). Counts always show; a percentage only from 10 decided leads in a group.
+- Shared insights across agencies (`market_insights()` in the database): anonymous counts only, never company names, amounts, notes or agency names. A group is only returned with at least 5 agencies and 40 decided leads (or votes); these limits are fixed inside the database. Agencies can stop counting along at **Profiel → Anonieme marktinzichten** (on by default).
+- No guessing: a group is only labelled "Duidelijk vaker" or "Duidelijk minder vaak" when its 95% range (Wilson interval) lies wholly above or below the average. Until there is enough data the page says so and shows nothing.
+
+Storage: `lead_outcomes` is written by the database whenever a lead becomes won or lost, with the characteristics the lead had at that moment (signals, sector, size, province, score band, website check, message drafted, days to decision). Moving a lead back removes it. Agencies can only read their own rows. Database: `20261217000000_win_intelligence.sql`. Code: `src/lib/insights/stats.ts`, `src/app/app/resultaten/`.
+
 ## Phases
 
 | Phase | What | Status |
@@ -137,5 +150,6 @@ Limits: Freelancer and trial 20 checks per month per agency, Bureau unlimited, a
 | 6b | Free website check (Gemini, no account), TenderNed, Dutch messages | |
 | 7 | Personal outreach drafts: first message, follow-up, call script, je/u, writing style, fact checks | Done (tested with sample data and the real AI) |
 | 8 | Branded website checks: real Lighthouse and homepage measurements, three recommendations, public link, view tracking | Done (tested on live sites; database rules tested locally) |
-| 9 | Billing with Mollie | |
-| 10 | Morning email, shared insights, hiring and growth signals | |
+| 9 | Win intelligence: won/lost with reasons, revenue, feedback reasons, own conversion, anonymous shared insights with data thresholds | Done (rules and calculations tested; insights appear once real outcomes come in) |
+| later | Billing with Mollie | |
+| later | Morning email, hiring and growth signals | |

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Columns3, Gauge, ListChecks, Sun, User } from "lucide-react";
+import { Columns3, Gauge, ListChecks, Sun, TrendingUp, User } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 // Only pages that exist are listed. Overzicht and Volgen are added in their own phases.
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/app/leads", label: "Leads", Icon: ListChecks },
   { href: "/app/pijplijn", label: "Pijplijn", Icon: Columns3 },
   { href: "/app/websitechecks", label: "Checks", Icon: Gauge },
+  { href: "/app/resultaten", label: "Resultaten", Icon: TrendingUp },
   { href: "/app/profiel", label: "Profiel", Icon: User },
 ];
 
@@ -35,10 +36,10 @@ export function SideNav({ agency }: { agency: NavAgency | null }) {
         </Link>
       ))}
       {agency?.won && (
-        <div className="sn-win sn-sidenav__win">
+        <Link href="/app/resultaten" className="sn-win sn-sidenav__win">
           <p className="sn-body-s">Verdiend met Seinlo</p>
           <span className="sn-win__amount">{agency.won}</span>
-        </div>
+        </Link>
       )}
       {agency && (
         <Link href="/app/profiel" className="sn-sidenav__foot sn-sidenav__agency">

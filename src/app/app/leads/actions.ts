@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { STATUSES, type LeadStatus } from "@/lib/leads-shared";
+import { LOST_REASONS, STATUSES, type LeadStatus, type LostReason } from "@/lib/leads-shared";
 
 // Changes to a lead by someone in the agency. The database checks again that the lead belongs to
 // the user's agency and records every status change, assignment and deal value in the history.
@@ -21,7 +21,7 @@ async function update(leadId: string, values: Record<string, unknown>): Promise<
   const { data, error } = await db.from("leads").update(values).eq("id", leadId).eq("agency_id", agency.id).select("id");
   if (error) return { ok: false, message: error.message.includes("hoort niet bij dit bureau") ? "Deze persoon hoort niet bij je bureau." : "Opslaan lukte niet. Probeer het zo nog eens." };
   if (!data?.length) return { ok: false, message: "Deze lead bestaat niet (meer)." };
-  for (const p of ["/app", "/app/leads", "/app/pijplijn", `/app/leads/${leadId}`]) revalidatePath(p);
+  for (const p of ["/app", "/app/leads", "/app/pijplijn", "/app/resultaten", `/app/leads/${leadId}`]) revalidatePath(p);
   return { ok: true };
 }
 
@@ -48,4 +48,10 @@ export async function saveDealValue(leadId: string, input: string): Promise<Acti
 export async function assignLead(leadId: string, userId: string | null): Promise<ActionResult> {
   if (userId !== null && !Id.safeParse(userId).success) return { ok: false, message: "Onbekende collega." };
   return update(leadId, { assigned_to: userId });
+}
+
+// Why a lead was lost. Only kept while the lead is lost (the database clears it otherwise).
+export async function saveLostReason(leadId: string, reason: LostReason | null): Promise<ActionResult> {
+  if (reason !== null && !Object.hasOwn(LOST_REASONS, reason)) return { ok: false, message: "Onbekende reden." };
+  return update(leadId, { lost_reason: reason });
 }

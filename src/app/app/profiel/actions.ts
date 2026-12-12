@@ -80,3 +80,14 @@ export async function saveBranding(_prev: BrandState, fd: FormData): Promise<Bra
   revalidatePath("/app/profiel");
   return { saved: true };
 }
+
+// Whether the agency counts (anonymously) in the shared insights.
+export async function saveSharing(share: boolean): Promise<{ ok: boolean }> {
+  const { agency } = await getSession();
+  if (!agency) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.from("agency_profiles").update({ share_insights: share === true }).eq("agency_id", agency.id);
+  revalidatePath("/app/profiel");
+  revalidatePath("/app/resultaten");
+  return { ok: !error };
+}

@@ -10,6 +10,7 @@ import { removeMember, revokeInvite } from "./actions";
 import { CopyLink, CreateInviteButton } from "./TeamControls";
 import { WritingStyleForm } from "./WritingStyleForm";
 import { BrandingForm } from "./BrandingForm";
+import { SharingForm } from "./SharingForm";
 
 export const metadata = { title: "Profiel | Seinlo" };
 
@@ -56,7 +57,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     ? await supabase.from("agency_profiles").select("writing_sample").eq("agency_id", agency.id).maybeSingle()
     : { data: null };
   const { data: brandRow } = agency
-    ? await supabase.from("agency_profiles").select("brand_color, logo_data, contact_email, contact_phone").eq("agency_id", agency.id).maybeSingle()
+    ? await supabase.from("agency_profiles").select("brand_color, logo_data, contact_email, contact_phone, share_insights").eq("agency_id", agency.id).maybeSingle()
     : { data: null };
   const saved = (await searchParams).bureau === "opgeslagen";
   const sizes = COMPANY_SIZES.filter((s) => bureau.ideal_sizes.includes(s.id)).map((s) => s.label.toLowerCase());
@@ -138,6 +139,15 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             website={bureau.website}
             agencyName={agency.name}
           />
+        </section>
+      )}
+
+      {agency && (
+        <section className="sn-stack sn-stack--s" aria-labelledby="h-insights">
+          <div className="sn-section">
+            <h2 id="h-insights" className="sn-section__title">Anonieme marktinzichten</h2>
+          </div>
+          <SharingForm share={brandRow?.share_insights !== false} />
         </section>
       )}
 
