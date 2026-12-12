@@ -1,0 +1,30 @@
+import { PGlite } from "@electric-sql/pglite";
+import fs from "fs"; import path from "path";
+const dir = process.argv[2];
+const db = new PGlite();
+await db.exec(`create role authenticated; create role anon; create role service_role bypassrls; create schema auth;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.sub', true), '')::uuid $$;
+grant usage on schema public, auth to authenticated, anon, service_role; grant execute on function auth.uid() to authenticated, anon;`);
+for (const f of fs.readdirSync(dir).sort()) await db.exec(fs.readFileSync(path.join(dir, f), "utf8"));
+let fails = 0; const ok = m => console.log("PASS", m), bad = m => { fails++; console.log("FAIL", m); };
+const as = async (uid, sql, p) => { await db.exec(`set role authenticated; select set_config('request.jwt.sub','${uid}',false);`); try { return await db.query(sql, p); } finally { await db.exec("reset role;"); } };
+const denied = async (m, uid, sql) => { try { const r = await as(uid, sql); (r.affectedRows || r.rows.length) ? bad(m) : ok(m + " (no rows)"); } catch { ok(m); } };
+const user = async (e, meta) => (await db.query(`insert into auth.users (email, raw_user_meta_data) values ($1,$2) returning id`, [e, meta])).rows[0].id;
+const a = await user("a@x.nl", { agency_name: "A", plan: "agency" }), b = await user("b@x.nl", { agency_name: "B" });
+const agA = (await db.query(`select agency_id from agency_members where user_id=$1`, [a])).rows[0].agency_id;
+const agB = (await db.query(`select agency_id from agency_members where user_id=$1`, [b])).rows[0].agency_id;
+let r = await as(a, `insert into agency_analyses (agency_id, website, pages, result, model, status, created_by) values ($1,'https://a.nl','[]','{}','claude-opus-5-5','ok',$2) returning id`, [agA, a]);
+const an = r.rows[0].id; ok("A stores an analysis");
+await denied("B cannot store analysis for A", b, `insert into agency_analyses (agency_id, website, status, created_by) values ('${agA}','x','ok','${b}')`);
+await denied("A cannot fake created_by", a, `insert into agency_analyses (agency_id, website, status, created_by) values ('${agA}','x','ok','${b}')`);
+r = await as(b, `select * from agency_analyses`); r.rows.length === 0 ? ok("B cannot read A's analyses") : bad("B reads");
+await denied("A cannot edit an analysis", a, `update agency_analyses set result='{"x":1}'`);
+await denied("A cannot delete analyses", a, `delete from agency_analyses`);
+r = await as(a, `update agency_profiles set services=array['SEO','Webdesign'], target_audience='mkb', positioning='p', tone='nuchter', default_formality='u', ideal_sectors=array['horeca'], ideal_sizes=array['klein','mkb'], provinces=array['Groningen','Drenthe'], whole_country=false, analysis_id=$1, onboarded_at=now(), website='https://a.nl' returning onboarded_at`, [an]);
+r.rows[0]?.onboarded_at ? ok("A saves the full profile") : bad("save");
+try { await as(a, `update agency_profiles set provinces=array['Bretagne']`); bad("bad province accepted"); } catch { ok("unknown province rejected"); }
+try { await as(a, `update agency_profiles set ideal_sizes=array['enorm']`); bad("bad size accepted"); } catch { ok("unknown size rejected"); }
+r = await as(b, `update agency_profiles set services=array['x'] where agency_id='${agA}' returning 1`); r.rows.length === 0 ? ok("B cannot edit A's profile") : bad("B edits");
+await denied("A cannot move profile to other agency", a, `update agency_profiles set agency_id='${agB}'`);
+console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

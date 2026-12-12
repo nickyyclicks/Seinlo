@@ -104,9 +104,18 @@ export type TimelineItem = { at: string; text: string; kind: "signal" | "resolve
 
 const FIELD_LABELS: Record<string, string> = {
   name: "Naam", employees: "Aantal medewerkers", city: "Plaats", municipality: "Gemeente", street: "Straat", house_number: "Huisnummer",
-  postcode: "Postcode", province: "Provincie", main_sbi: "Hoofdactiviteit (SBI)", sbi_codes: "Activiteiten (SBI)", website_domain: "Website",
-  websites: "Websites", legal_form: "Rechtsvorm", is_active: "Actief",
+  postcode: "Postcode", province: "Provincie", website_domain: "Website", websites: "Websites", legal_form: "Rechtsvorm", is_active: "Actief",
+  size_band: "Grootte", sector_group: "Sectorgroep",
 };
+
+// Small changes that say nothing to a person (a map point moved a few metres) stay out of the timeline.
+const HIDDEN_FIELDS = new Set(["latitude", "longitude", "name_normalized"]);
+
+// The name of a data source as people know it.
+export const SOURCE_LABELS: Record<string, string> = {
+  osm: "OpenStreetMap", pdok: "PDOK", website: "Website van het bedrijf", seinlo: "Seinlo", gleif: "GLEIF", tenderned: "TenderNed", kvk: "KVK (oude koppeling)",
+};
+export const sourceLabel = (id: string) => SOURCE_LABELS[id] ?? id;
 
 const show = (v: unknown) => (v === null || v === undefined || v === "" ? "leeg" : Array.isArray(v) ? v.join(", ") : typeof v === "boolean" ? (v ? "ja" : "nee") : String(v));
 
@@ -121,8 +130,9 @@ export function buildTimeline(input: { leadCreatedAt: string; signals: DetailSig
     if (s.resolvedAt) items.push({ at: s.resolvedAt, kind: "resolved", text: `Niet meer gezien: ${s.summary.replace(/\.$/, "")}.` });
   }
   for (const c of input.changes) {
+    if (HIDDEN_FIELDS.has(c.field)) continue;
     const label = FIELD_LABELS[c.field] ?? c.field;
-    items.push({ at: c.changedAt, kind: "change", text: `${label}: ${show(c.oldValue)} werd ${show(c.newValue)} (bron: ${c.source === "kvk" ? "KVK" : c.source}).` });
+    items.push({ at: c.changedAt, kind: "change", text: `${label}: ${show(c.oldValue)} werd ${show(c.newValue)} (bron: ${sourceLabel(c.source)}).` });
   }
   const who = (id: string | null) => (id ? input.people[id] ?? "een collega" : null);
   for (const e of input.events) {

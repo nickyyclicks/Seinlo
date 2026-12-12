@@ -32,10 +32,9 @@ export type CompanyForSignals = {
   id: string;
   name: string;
   website_domain: string | null;
-  employees: number | null;
+  size_band: string | null;
   province: string | null;
   municipality: string | null;
-  kvk_number: string | null;
   is_test: boolean;
 };
 
@@ -59,6 +58,8 @@ export type HomeFacts = {
   careersUrl: string | null;
   locationPaths: string[];
   growthPhrases: string[];
+  // KVK number shown on the site itself (identifier only). Missing in checks made before Phase 10.
+  kvkNumber?: string | null;
 };
 
 export type CareersFacts = {

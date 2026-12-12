@@ -591,6 +591,7 @@ a.sn-chip { text-decoration: none; }
 .sn-facts > div:first-child { border-top: 0; }
 .sn-facts dt { color: var(--muted); flex: none; }
 .sn-facts dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.sn-facts__source { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--muted); }
 .sn-inline { display: flex; gap: var(--space-2); }
 .sn-inline .sn-btn { flex: none; }
 .sn-lead-controls .sn-chip:disabled { opacity: 1; cursor: progress; }

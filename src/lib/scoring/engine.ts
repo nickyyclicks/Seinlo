@@ -27,7 +27,7 @@ export type AgencyScoringReport = {
 
 export type ScoringReport = { runId: number | null; test: boolean; agencies: AgencyScoringReport[]; errors: string[] };
 
-const COMPANY_COLS = "id, name, sbi_codes, main_sbi, employees, province, municipality, website_domain, non_mailing, is_active, is_test";
+const COMPANY_COLS = "id, name, sectors, size_band, province, municipality, website_domain, do_not_contact, is_active, is_test";
 
 export async function runScoring(opts: ScoringOptions = {}): Promise<ScoringReport> {
   const db = createAdminClient();

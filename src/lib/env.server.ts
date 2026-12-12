@@ -7,7 +7,6 @@ type SecretName =
   | "SUPABASE_SECRET_KEY" // Supabase secret key (sb_secret_…): background jobs and server writes
   | "GEMINI_API_KEY" // free website check for visitors (Phase 4)
   | "ANTHROPIC_API_KEY" // Claude for logged-in users: onboarding (Phase 2) and later scoring
-  | "KVK_API_KEY" // KVK company data (Phase 3). Without it the free KVK test environment is used
   | "MOLLIE_API_KEY" // payments (Phase 8)
   | "CRON_SECRET"; // protects the endpoints that scheduled jobs call
 

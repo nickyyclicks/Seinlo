@@ -9,11 +9,28 @@ export const PROVINCE_NAMES = [
 
 const optional = <T extends z.ZodTypeAny>(s: T) => s.nullable().optional();
 
+export const IDENTIFIER_KINDS = ["domain", "osm", "kvk", "lei", "tenderned"] as const;
+export type IdentifierKind = (typeof IDENTIFIER_KINDS)[number];
+
+// Formats per kind. A KVK number is only ever one a company shows itself (on its website); Seinlo
+// does not fetch anything from KVK.
+const IDENTIFIER_FORMATS: Record<IdentifierKind, RegExp> = {
+  domain: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/,
+  osm: /^(node|way|relation)\/[0-9]{1,15}$/,
+  kvk: /^[0-9]{8}$/,
+  lei: /^[A-Z0-9]{20}$/,
+  tenderned: /^[A-Za-z0-9._-]{1,100}$/,
+};
+
+export const IdentifierSchema = z.object({ kind: z.enum(IDENTIFIER_KINDS), value: z.string() })
+  .refine((i) => IDENTIFIER_FORMATS[i.kind].test(i.value), { message: "Ongeldige identificatie" });
+
+export const SIZE_BANDS = ["zzp", "klein", "mkb", "middel", "groot"] as const;
+
 export const CompanyFactsSchema = z.object({
-  kvk_number: optional(z.string().regex(/^[0-9]{8}$/, "KVK-nummer moet 8 cijfers zijn")),
-  vestiging: optional(z.string().regex(/^[0-9]{12}$/, "Vestigingsnummer moet 12 cijfers zijn")),
-  name: z.string().trim().min(1, "Naam ontbreekt").max(300),
-  name_normalized: z.string().min(1).max(300),
+  name: optional(z.string().trim().min(1, "Naam ontbreekt").max(300)),
+  name_normalized: optional(z.string().min(1).max(300)),
+  identifiers: optional(z.array(IdentifierSchema).max(10)),
   legal_form: optional(z.string().max(100)),
   street: optional(z.string().max(200)),
   house_number: optional(z.string().max(20)),
@@ -21,12 +38,15 @@ export const CompanyFactsSchema = z.object({
   city: optional(z.string().max(100)),
   municipality: optional(z.string().max(100)),
   province: optional(z.enum(PROVINCE_NAMES)),
-  sbi_codes: optional(z.array(z.string().regex(/^[0-9]{2,6}$/, "Ongeldige SBI-code")).max(30)),
-  main_sbi: optional(z.string().regex(/^[0-9]{2,6}$/)),
+  latitude: optional(z.number().min(50.5).max(53.8)),
+  longitude: optional(z.number().min(3.2).max(7.3)),
+  sectors: optional(z.array(z.string().regex(/^[a-z0-9_]+$/)).max(20)),
+  sector_group: optional(z.string().regex(/^[A-X]$/)),
+  category_tags: optional(z.array(z.string().max(80)).max(30)),
+  size_band: optional(z.enum(SIZE_BANDS)),
   employees: optional(z.number().int().min(0).max(1_000_000)),
   registered_on: optional(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
   is_active: optional(z.boolean()),
-  non_mailing: optional(z.boolean()),
   websites: optional(z.array(z.string().max(300)).max(20)),
   website_domain: optional(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, "Ongeldig domein")),
 });
@@ -57,7 +77,7 @@ export function domainFromUrl(input: string | null | undefined): string | null {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) && !/^\d+(\.\d+){3}$/.test(host) ? host : null;
 }
 
-// Addresses shared by many companies (social media, marketplaces, link pages, KVK itself). They are
+// Addresses shared by many companies (social media, marketplaces, link pages, registers). They are
 // kept in the websites list but never used to recognise a company.
 const SHARED_HOSTS = new Set([
   "kvk.nl", "facebook.com", "fb.com", "m.facebook.com", "instagram.com", "linkedin.com", "nl.linkedin.com", "twitter.com", "x.com",
@@ -69,15 +89,6 @@ const SHARED_HOSTS = new Set([
 export function companyDomain(input: string | null | undefined): string | null {
   const d = domainFromUrl(input);
   return d && !SHARED_HOSTS.has(d) ? d : null;
-}
-
-// KVK dates are "YYYYMMDD"; zeros mean unknown.
-export function kvkDate(input: string | null | undefined): string | null {
-  if (!input || !/^\d{8}$/.test(input) || /^0+$/.test(input)) return null;
-  const [y, m, d] = [input.slice(0, 4), input.slice(4, 6), input.slice(6, 8)];
-  const date = new Date(`${y}-${m}-${d}T00:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.getUTCMonth() + 1 !== Number(m) || Number(m) === 0 || Number(d) === 0) return null;
-  return `${y}-${m}-${d}`;
 }
 
 // PDOK uses the Frisian name for Friesland.
@@ -93,9 +104,10 @@ export function validateFacts(input: unknown): FactsResult {
   const r = CompanyFactsSchema.safeParse(input);
   if (r.success) {
     const f = r.data;
-    if (!f.kvk_number && !f.vestiging && !f.website_domain && !(f.postcode && f.name_normalized)) {
-      return { ok: false, reason: "Geen manier om het bedrijf te herkennen (KVK-nummer, vestiging, domein of postcode)" };
-    }
+    if (f.name && !f.name_normalized) f.name_normalized = normalizeName(f.name);
+    const canRecognise = !!f.identifiers?.length || !!f.website_domain || (!!f.name_normalized && (!!f.postcode || (f.latitude != null && f.longitude != null)));
+    if (!canRecognise) return { ok: false, reason: "Geen manier om het bedrijf te herkennen (bron-id, website, postcode of locatie)" };
+    if (!f.name && !f.identifiers?.length && !f.website_domain) return { ok: false, reason: "Naam ontbreekt" };
     return { ok: true, facts: f };
   }
   const issue = r.error.issues[0];

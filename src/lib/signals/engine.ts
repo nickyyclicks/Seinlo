@@ -15,7 +15,7 @@ export type DetectionOptions = {
   refreshDays?: number; // do not re-check a website more often than this
   companyIds?: string[]; // only these companies (still respecting the refresh rule unless force)
   force?: boolean;
-  includeTest?: boolean; // also KVK test companies (fictional data)
+  includeTest?: boolean; // also test companies (fictional data)
 };
 
 export type DetectionReport = {
@@ -30,7 +30,7 @@ export type DetectionReport = {
   errors: string[];
 };
 
-const COLUMNS = "id, name, website_domain, employees, province, municipality, kvk_number, is_test";
+const COLUMNS = "id, name, website_domain, size_band, province, municipality, is_test";
 
 export async function runSignalDetection(opts: DetectionOptions = {}): Promise<DetectionReport> {
   const db = createAdminClient();
@@ -78,7 +78,8 @@ async function detectOne(db: SupabaseClient, company: CompanyForSignals, report:
   report.checked++;
 
   const [{ data: prevSnap }, { data: changes }] = await Promise.all([
-    db.from("company_snapshots").select("id, data, content_hash").eq("company_id", company.id).eq("kind", "website")
+    // Only full website checks (they have a domain), not the small facts records the website source adds.
+    db.from("company_snapshots").select("id, data, content_hash").eq("company_id", company.id).eq("kind", "website").not("data->>domain", "is", null)
       .order("taken_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("company_field_changes").select("field, old_value, new_value, changed_at, source_id")
       .eq("company_id", company.id).gte("changed_at", new Date(now.getTime() - 365 * 864e5).toISOString()),
@@ -91,6 +92,7 @@ async function detectOne(db: SupabaseClient, company: CompanyForSignals, report:
     report.websitesChecked++;
     if (!website.reachable) report.websitesUnreachable++;
     await keepSnapshot(db, company, website, prevSnap as { id: string; content_hash: string | null } | null, report.runId);
+    await recordWebsiteFacts(db, company, website, report.runId);
   }
 
   for (const { detector, result } of runDetectors({ company, website, previousWebsite, fieldChanges: (changes ?? []) as FieldChange[], now })) {
@@ -111,6 +113,23 @@ async function detectOne(db: SupabaseClient, company: CompanyForSignals, report:
     if (r.created) { report.signalsNew++; report.byType[result.type] = (report.byType[result.type] ?? 0) + 1; }
     else report.signalsRefreshed++;
   }
+}
+
+// Facts the website states about the company itself go through the same path as every other source,
+// with source "website". For now that is only the KVK number a company shows on its own site.
+async function recordWebsiteFacts(db: SupabaseClient, company: CompanyForSignals, w: WebsiteReport, runId: number | null) {
+  const kvk = w.reachable ? w.home?.kvkNumber : null;
+  if (!kvk || !company.website_domain) return;
+  const { data: known } = await db.from("company_identifiers").select("value").eq("company_id", company.id).eq("kind", "kvk").maybeSingle();
+  if (known) return;
+  const url = w.finalUrl ?? `https://${w.domain}/`;
+  // A different company on the same site, or a mistake on the page: the database refuses the merge,
+  // keeps it as a duplicate candidate, and nothing changes for this company.
+  await db.rpc("record_company_facts", {
+    p_source: "website", p_run: runId, p_kind: "website", p_source_url: url,
+    p_facts: { identifiers: [{ kind: "kvk", value: kvk }], website_domain: company.website_domain },
+    p_raw: { kvkNumber: kvk, url, shownOn: "homepage" }, p_is_test: company.is_test,
+  });
 }
 
 // The website check is kept as a snapshot only when something changed; otherwise the last one is

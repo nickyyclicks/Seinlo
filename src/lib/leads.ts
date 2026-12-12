@@ -57,9 +57,15 @@ export type LeadDetail = {
     assignedTo: string | null; createdAt: string; why: { label: string; points: number; max: number; lines: string[] }[] | null; scoredAt: string | null;
   };
   company: {
-    id: string; name: string; kvkNumber: string | null; legalForm: string | null; street: string | null; houseNumber: string | null; postcode: string | null;
-    place: string; province: string | null; mainSbi: string | null; employees: number | null; website: string | null; nonMailing: boolean;
-    fromKvk: boolean; fetchedAt: string;
+    id: string; name: string; legalForm: string | null; street: string | null; houseNumber: string | null; postcode: string | null;
+    place: string; province: string | null; sectors: string[]; sizeBand: string | null; website: string | null;
+    doNotContact: boolean; needsReverification: boolean; fetchedAt: string;
+    // Where each fact came from: field -> source id (osm, website, pdok, seinlo, ...).
+    fieldSources: Record<string, string>;
+    // Ids that other sources use for this company. kvk: only ever one the company shows on its own website.
+    identifiers: { kind: string; value: string; source: string }[];
+    // The OpenStreetMap object this company was found as, when there is one (for the credit and link).
+    osmRef: string | null;
   };
   signals: DetailSignal[];
   changes: FieldChange[];
@@ -79,18 +85,23 @@ export async function getLeadDetail(db: SupabaseClient, agencyId: string, leadId
     stored: { components: { parts?: LeadDetail["lead"]["why"] }; computed_at: string } | null;
   };
 
-  const [{ data: c }, { data: sig }, { data: ch }, { data: ev }, { data: members }] = await Promise.all([
-    db.from("companies").select("id, name, kvk_number, legal_form, street, house_number, postcode, municipality, city, province, main_sbi, employees, website_domain, non_mailing, sources, last_seen_at").eq("id", lead.company_id).maybeSingle(),
+  const [{ data: c }, { data: sig }, { data: ch }, { data: ev }, { data: members }, { data: idents }] = await Promise.all([
+    db.from("companies").select("id, name, legal_form, street, house_number, postcode, municipality, city, province, sectors, size_band, website_domain, do_not_contact, needs_reverification, field_sources, last_seen_at").eq("id", lead.company_id).maybeSingle(),
     db.from("signals").select("id, type, summary, confidence, source_name, source_url, detected_at, last_seen_at, resolved_at, evidence").eq("company_id", lead.company_id).order("detected_at", { ascending: false }).limit(100),
     db.from("company_field_changes").select("field, old_value, new_value, changed_at, source_id").eq("company_id", lead.company_id).order("changed_at", { ascending: false }).limit(100),
     db.from("lead_events").select("kind, from_value, to_value, created_at, user_id").eq("lead_id", lead.id).order("created_at", { ascending: false }).limit(100),
     db.from("agency_members").select("user_id").eq("agency_id", agencyId).order("created_at"),
+    db.from("company_identifiers").select("kind, value, source_id").eq("company_id", lead.company_id),
   ]);
   if (!c) return null; // a test company, or removed
   const ids = ((members ?? []) as { user_id: string }[]).map((m) => m.user_id);
   const { data: profiles } = ids.length ? await db.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
   const nameOf = new Map(((profiles ?? []) as { id: string; full_name: string | null }[]).map((p) => [p.id, p.full_name?.trim() || ""]));
-  const company = c as Record<string, unknown> & { sources: string[] };
+  const company = c as Record<string, unknown> & { sectors: string[] | null; field_sources: Record<string, { source?: string }> | null };
+  const identifiers = ((idents ?? []) as { kind: string; value: string; source_id: string | null }[])
+    .map((i) => ({ kind: i.kind, value: i.value, source: i.source_id ?? "" }));
+  const fieldSources = Object.fromEntries(Object.entries(company.field_sources ?? {})
+    .filter(([, v]) => v && typeof v.source === "string").map(([k, v]) => [k, v.source as string]));
 
   return {
     lead: {
@@ -100,11 +111,12 @@ export async function getLeadDetail(db: SupabaseClient, agencyId: string, leadId
       why: lead.stored?.components.parts ?? null, scoredAt: lead.stored?.computed_at ?? null,
     },
     company: {
-      id: company.id as string, name: company.name as string, kvkNumber: company.kvk_number as string | null, legalForm: company.legal_form as string | null,
+      id: company.id as string, name: company.name as string, legalForm: company.legal_form as string | null,
       street: company.street as string | null, houseNumber: company.house_number as string | null, postcode: company.postcode as string | null,
-      place: (company.municipality ?? company.city ?? "") as string, province: company.province as string | null, mainSbi: company.main_sbi as string | null,
-      employees: company.employees as number | null, website: company.website_domain as string | null, nonMailing: !!company.non_mailing,
-      fromKvk: (company.sources ?? []).includes("kvk"), fetchedAt: company.last_seen_at as string,
+      place: (company.municipality ?? company.city ?? "") as string, province: company.province as string | null,
+      sectors: company.sectors ?? [], sizeBand: company.size_band as string | null, website: company.website_domain as string | null,
+      doNotContact: !!company.do_not_contact, needsReverification: !!company.needs_reverification, fetchedAt: company.last_seen_at as string,
+      fieldSources, identifiers, osmRef: identifiers.find((i) => i.kind === "osm")?.value ?? null,
     },
     signals: ((sig ?? []) as { id: string; type: SignalType; summary: string; confidence: number; source_name: string; source_url: string; detected_at: string; last_seen_at: string | null; resolved_at: string | null; evidence: unknown }[])
       .filter((s) => SHOWN.includes(s.type))

@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Test scripts are plain Node files (they use require), and their build output is generated.
+      "tests/**",
     ],
   },
 ];

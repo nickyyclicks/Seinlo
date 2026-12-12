@@ -4,11 +4,12 @@
 // Pure code: no server or database imports, so it can be tested on its own.
 
 import type { DetailSignal } from "@/lib/leads-shared";
+import { sectorName } from "@/lib/scoring/dictionaries";
 
 export type Fact = { id: string; text: string; url?: string };
 
 export type FactInput = {
-  company: { name: string; place: string; province: string | null; employees: number | null; website: string | null; fromKvk: boolean };
+  company: { name: string; place: string; province: string | null; sectors: string[]; website: string | null };
   signals: DetailSignal[];
 };
 
@@ -36,7 +37,8 @@ export function buildFacts(input: FactInput): Fact[] {
   add("C1", `Bedrijfsnaam: ${company.name}`);
   const place = [...new Set([company.place, company.province].filter(Boolean))].join(", ");
   if (place) add("C2", `Vestigingsplaats: ${place}`);
-  if (company.employees != null && company.fromKvk) add("C3", `Aantal medewerkers volgens het Handelsregister: ${company.employees}`);
+  // The kind of business, from public map data or the company's website. Never a guess.
+  if (company.sectors.length) add("C3", `Soort bedrijf: ${company.sectors.slice(0, 3).map(sectorName).join(", ")}`);
   if (company.website) add("C4", `Website: ${company.website}`);
 
   // Strongest and most recent signals first, at most four, so the message stays focused.

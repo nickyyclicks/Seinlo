@@ -34,7 +34,7 @@ export function Outreach({ leadId, initial, defaultFormality, blocked }: {
   leadId: string;
   initial: OutreachDraft | null;
   defaultFormality: "je" | "u";
-  blocked: "non_mailing" | "no_signals" | null;
+  blocked: "do_not_contact" | "no_signals" | null;
 }) {
   const [draft, setDraft] = useState(initial);
   const [form, setForm] = useState<"je" | "u">(defaultFormality);
@@ -87,8 +87,8 @@ export function Outreach({ leadId, initial, defaultFormality, blocked }: {
         <div className="sn-section"><h2 id="h-outreach" className="sn-section__title">Eerste contact</h2></div>
         <div className="sn-card">
           <p className="sn-body sn-muted">
-            {blocked === "non_mailing"
-              ? "Voor dit bedrijf schrijft Seinlo geen berichten, omdat het bij de KVK heeft aangegeven geen ongevraagde reclame te willen."
+            {blocked === "do_not_contact"
+              ? "Voor dit bedrijf schrijft Seinlo geen berichten, omdat het heeft aangegeven niet benaderd te willen worden."
               : "Zodra er een actueel signaal is, kan Seinlo hier een eerste bericht voor je schrijven."}
           </p>
         </div>

@@ -10,7 +10,7 @@ const SIGNALS: { type: SignalType; block: string; why: string; source: string; e
   { type: "job", block: "mint", why: "Een bedrijf dat een marketeer zoekt, heeft vaak ook hulp van buiten nodig. En als de vacature sluit, verandert de vraag.", source: "Vacatures van bedrijven", example: "Zoekt een marketingmedewerker, site 14 maanden oud" },
   { type: "speed", block: "sun", why: "Trage laadtijd, geen beveiligde verbinding, slecht op mobiel of een verouderde site. Elk probleem wordt een concrete reden om te bellen.", source: "Gemeten op de website zelf", example: "Mobiele weergave kapot sinds vorige week" },
   { type: "seo", block: "beacon", why: "Geen omschrijving voor Google, geen hoofdkop, geen sitemap of een homepage die Google niet mag tonen. Concreet en meteen te verbeteren.", source: "Gemeten op de website zelf", example: "Geen meta-omschrijving en geen sitemap" },
-  { type: "grow", block: "rose", why: "Bedrijven die uitbreiden, investeren of een nieuwe vestiging openen, hebben vaak nieuwe marketing nodig.", source: "Zakelijk nieuws en de KVK", example: "Tweede praktijk geopend, site toont er nog één" },
+  { type: "grow", block: "rose", why: "Bedrijven die uitbreiden, investeren of een nieuwe vestiging openen, hebben vaak nieuwe marketing nodig.", source: "De eigen website en openbare kaartgegevens", example: "Tweede praktijk geopend, site toont er nog één" },
   { type: "tender", block: "sky", why: "Overheden en instellingen die marketing, communicatie, ontwerp of webwerk uitbesteden. Alleen bij Bureau.", source: "TenderNed", example: "Campagne voor toerisme, sluit 8 januari" },
 ];
 
@@ -19,7 +19,7 @@ const CHANGES = [
   "Een marketingvacature ging dicht, of er kwam een nieuwe bij",
   "Er verscheen een nieuwe dienst, een nieuw product of een nieuwe vestiging",
   "De website werd trager of ging kapot op mobiel",
-  "Bedrijfsgegevens in de KVK veranderden: adres, vestiging of naam",
+  "Openbare bedrijfsgegevens veranderden: adres, naam of grootte",
 ];
 
 export default function SignalsPage() {

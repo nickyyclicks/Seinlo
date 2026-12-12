@@ -5,7 +5,7 @@ import { runScoring } from "@/lib/scoring/engine";
 
 // Scores companies with open signals for every onboarded agency and fills today's shortlist.
 // Body (all optional): { "agencyId": "...", "includeTest": false }
-// With includeTest the KVK test companies are scored too; those scores never become leads.
+// With includeTest the test companies (fictional data) are scored too; those scores never become leads.
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;

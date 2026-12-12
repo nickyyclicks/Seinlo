@@ -3,14 +3,16 @@
 //
 // 100 points in four parts:
 //   Signals   max 50  how strongly the company shows a need the agency can help with
-//   Fit       max 30  sector (15), company size (10), location (5) against the agency's profile
+//   Fit       max 30  sector (15), company size (10), location (5) against the agency's profile.
+//                     Unknown sector or size counts as neutral (the same as no preference), never as a
+//                     penalty: many companies are known from a map or a website, without those facts.
 //   Evidence  max 15  how many independent findings and sources support it
 //   Feedback  -5..+5  the agency's own thumbs up/down on earlier leads with the same signals
 // Before scoring, companies that can never be a lead are excluded (score 0, reason stored).
 
 import type { AgencyProfile } from "@/lib/agency-profile";
 import { COMPANY_SIZES, PROVINCES } from "@/lib/agency-profile";
-import { readSectors, readServices, sectorMatch, type ServiceKind } from "./dictionaries";
+import { readSectors, readServices, sectorMatch, sectorName, type ServiceKind } from "./dictionaries";
 
 export const METHOD_VERSION = "v1";
 
@@ -28,13 +30,12 @@ export type ScoreSignal = {
 export type ScoreCompany = {
   id: string;
   name: string;
-  sbi_codes: string[];
-  main_sbi: string | null;
-  employees: number | null;
+  sectors: string[]; // Seinlo sector ids (from any source)
+  size_band: (typeof COMPANY_SIZES)[number]["id"] | null; // null = unknown
   province: string | null;
   municipality: string | null;
   website_domain: string | null;
-  non_mailing: boolean;
+  do_not_contact: boolean;
   is_active: boolean;
 };
 
@@ -123,28 +124,28 @@ export function scoreLead(input: {
   const fitLines: string[] = [];
   let sector = 0;
   const reading = readSectors(agency.ideal_sectors);
-  const codes = [...new Set([company.main_sbi, ...company.sbi_codes].filter((c): c is string => !!c))];
+  const codes = company.sectors;
   if (!agency.ideal_sectors.length || (!reading.recognised.length && !reading.unrecognised.length)) {
     sector = 8; fitLines.push("Sector: je hebt geen voorkeur opgegeven (8 van 15).");
   } else if (!codes.length) {
-    sector = 6; fitLines.push("Sector: onbekend bij de KVK (6 van 15).");
+    sector = 8; fitLines.push("Sector: nog onbekend, telt neutraal mee (8 van 15).");
   } else {
     const m = sectorMatch(reading, codes);
-    if (m) { sector = 15; fitLines.push(`Sector: past bij "${m.input}" (SBI ${m.sbi}) (15 van 15).`); }
-    else if (!reading.recognised.length) { sector = 6; fitLines.push(`Sector: Seinlo herkent "${reading.unrecognised.join('", "')}" nog niet (6 van 15).`); }
-    else { sector = 0; fitLines.push(`Sector: SBI ${codes[0]} valt buiten je sectoren (0 van 15).`); }
+    if (m) { sector = 15; fitLines.push(`Sector: ${m.sector}, past bij "${m.input}" (15 van 15).`); }
+    else if (!reading.recognised.length) { sector = 8; fitLines.push(`Sector: Seinlo herkent "${reading.unrecognised.join('", "')}" nog niet, telt neutraal mee (8 van 15).`); }
+    else { sector = 0; fitLines.push(`Sector: ${sectorName(codes[0])} valt buiten je sectoren (0 van 15).`); }
   }
 
   let size = 0;
   const sizeIds = COMPANY_SIZES.map((s) => s.id);
   if (!agency.ideal_sizes.length) { size = 6; fitLines.push("Grootte: je hebt geen voorkeur opgegeven (6 van 10)."); }
-  else if (company.employees === null) { size = 4; fitLines.push("Grootte: aantal medewerkers onbekend (4 van 10)."); }
+  else if (company.size_band === null) { size = 6; fitLines.push("Grootte: nog onbekend, telt neutraal mee (6 van 10)."); }
   else {
-    const id = sizeOf(company.employees);
+    const id = company.size_band;
     const label = COMPANY_SIZES.find((s) => s.id === id)!.label.toLowerCase();
     const dist = Math.min(...agency.ideal_sizes.map((w) => Math.abs(sizeIds.indexOf(w) - sizeIds.indexOf(id))));
     size = dist === 0 ? 10 : dist === 1 ? 5 : 0;
-    fitLines.push(`Grootte: ${company.employees} ${company.employees === 1 ? "medewerker" : "medewerkers"} (${label}), ${dist === 0 ? "past bij je voorkeur" : dist === 1 ? "net naast je voorkeur" : "buiten je voorkeur"} (${size} van 10).`);
+    fitLines.push(`Grootte: ${label}, ${dist === 0 ? "past bij je voorkeur" : dist === 1 ? "net naast je voorkeur" : "buiten je voorkeur"} (${size} van 10).`);
   }
 
   const place = company.municipality ?? company.province ?? "";
@@ -185,7 +186,7 @@ export function scoreLead(input: {
     ...parts.map((p) => `${p.label} (${p.key === "feedback" ? (p.points > 0 ? "+" : "") + nl(p.points) : `${nl(p.points)} van ${p.max}`}): ${p.lines.join(" ")}`),
   ].join("\n").slice(0, 2000);
 
-  const fitBits = [sector === 15 ? fitLines[0].match(/"([^"]+)"/)?.[1] : null, size === 10 && company.employees !== null ? COMPANY_SIZES.find((s) => s.id === sizeOf(company.employees!))!.label.toLowerCase() : null, place || null].filter(Boolean);
+  const fitBits = [sector === 15 ? fitLines[0].match(/"([^"]+)"/)?.[1] : null, size === 10 && company.size_band ? COMPANY_SIZES.find((s) => s.id === company.size_band)!.label.toLowerCase() : null, place || null].filter(Boolean);
   const reason = `${valued.slice(0, 2).map((v) => v.s.summary.replace(/\.$/, "")).join(". ")}.${fitBits.length ? ` Past bij je: ${fitBits.join(", ")}.` : ""}`.slice(0, 1000);
 
   return { score, excluded: null, parts, signals: valued.map((v) => ({ id: v.s.id, type: v.s.type, value: Math.round(v.value * 100) / 100 })), explanation, reason };
@@ -193,7 +194,7 @@ export function scoreLead(input: {
 
 function exclusion(agency: AgencyProfile, company: ScoreCompany, signals: ScoreSignal[]): string | null {
   if (!company.is_active) return "het bedrijf is niet meer actief";
-  if (company.non_mailing) return "het bedrijf wil geen ongevraagde reclame (KVK)";
+  if (company.do_not_contact) return "het bedrijf wil niet benaderd worden";
   if (!signals.length) return "geen actuele signalen";
   if (agency.website && company.website_domain && sameDomain(company.website_domain, agency.website)) return "dit is je eigen bedrijf";
   if (!agency.whole_country) {

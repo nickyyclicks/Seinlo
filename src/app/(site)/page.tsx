@@ -130,7 +130,7 @@ export default function HomePage() {
                 </li>
                 <li className="sn-timeline__item sn-timeline__item--change">
                   <span className="sn-timeline__dot" />
-                  <div><span className="sn-timeline__when">September</span><p className="sn-timeline__what">Tweede vestiging in de KVK</p></div>
+                  <div><span className="sn-timeline__when">September</span><p className="sn-timeline__what">Tweede vestiging verschijnt op de kaart</p></div>
                 </li>
                 <li className="sn-timeline__item sn-timeline__item--now">
                   <span className="sn-timeline__dot" />
@@ -158,7 +158,7 @@ export default function HomePage() {
           ))}
           <article className="sn-feature sn-block--surface">
             <h3 className="sn-feature__title">Elk signaal met bron</h3>
-            <p className="sn-body sn-muted">Je ziet altijd waar een signaal vandaan komt: de KVK, een vacature of de website zelf.</p>
+            <p className="sn-body sn-muted">Je ziet altijd waar een signaal vandaan komt: de website zelf, een vacature, een aanbesteding of openbare kaartgegevens.</p>
             <More href="/signalen">Meer over signalen</More>
           </article>
         </div>

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local Claude settings
 .claude/settings.local.json
+
+# test build output
+/tests/.build/

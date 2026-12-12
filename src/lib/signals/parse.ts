@@ -59,6 +59,11 @@ export function parseHome(html: string, pageUrl: string, now = new Date()): Home
     if (LOCATION.test(path)) locationPaths.add(path);
   }
 
+  // A KVK number the company shows itself (usually in the footer or on the contact page). Seinlo only
+  // stores it as an identifier, so the same company is recognised across sources; it is never looked up at KVK.
+  const kvk = text.match(/\b(?:k\.?v\.?k\.?|kamer van koophandel)(?:[\s-]*(?:-?nummer|nr\.?|no\.?|number))?\s*[:.#]?\s*([0-9]{8})\b/i);
+  const kvkNumber = kvk ? kvk[1] : null;
+
   const growthPhrases = [...new Set(text.split("\n").filter((l) => l.length <= 160 && GROWTH.test(l)).map((l) => l.slice(0, 160)))].slice(0, 5);
 
   return {
@@ -79,6 +84,7 @@ export function parseHome(html: string, pageUrl: string, now = new Date()): Home
     careersUrl,
     locationPaths: [...locationPaths].slice(0, 50),
     growthPhrases,
+    kvkNumber,
   };
 }
 

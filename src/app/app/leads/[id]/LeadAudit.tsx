@@ -26,7 +26,7 @@ export function LeadAudit({ leadId, audits, origin, hasWebsite, blocked }: { lea
     <section className="sn-card sn-stack sn-stack--s" aria-labelledby="h-audit">
       <h2 id="h-audit" className="sn-section__title">Websitecheck</h2>
       {blocked ? (
-        <p className="sn-body-s sn-muted">Niet beschikbaar: dit bedrijf wil geen ongevraagde reclame.</p>
+        <p className="sn-body-s sn-muted">Niet beschikbaar: dit bedrijf wil niet benaderd worden.</p>
       ) : !hasWebsite ? (
         <p className="sn-body-s sn-muted">Van dit bedrijf is geen website bekend.</p>
       ) : (

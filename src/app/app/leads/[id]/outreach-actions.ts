@@ -29,7 +29,7 @@ export async function generateOutreach(leadId: string): Promise<GenerateResult> 
   const db = await createClient();
   const detail = await getLeadDetail(db, agency.id, leadId);
   if (!detail) return fail("Deze lead bestaat niet.");
-  if (detail.company.nonMailing) return fail("Dit bedrijf wil geen ongevraagde reclame. Seinlo schrijft hier geen bericht voor.");
+  if (detail.company.doNotContact) return fail("Dit bedrijf wil niet benaderd worden. Seinlo schrijft hier geen bericht voor.");
 
   const facts = buildFacts(detail);
   if (!signalFactIds(facts).length) return fail("Er zijn nu geen actuele signalen. Seinlo schrijft alleen berichten die op een signaal gebaseerd zijn.");

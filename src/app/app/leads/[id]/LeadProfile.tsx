@@ -3,7 +3,10 @@ import { ArrowLeft, ExternalLink, TriangleAlert } from "lucide-react";
 import { SignalBadge } from "@/components/SignalBadge";
 import { Strength } from "@/components/Strength";
 import type { LeadDetail } from "@/lib/leads";
-import { buildTimeline, dayText, type DetailSignal } from "@/lib/leads-shared";
+import { buildTimeline, dayText, sourceLabel, type DetailSignal } from "@/lib/leads-shared";
+import { COMPANY_SIZES } from "@/lib/agency-profile";
+import { sectorName } from "@/lib/scoring/dictionaries";
+import { OSM_ATTRIBUTION, OSM_COPYRIGHT_URL, osmUrl } from "@/lib/data/sources/osm";
 import type { OutreachDraft } from "@/lib/outreach/store";
 import { LeadControls } from "./LeadControls";
 import { Outreach } from "./Outreach";
@@ -23,6 +26,11 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
   const timeline = buildTimeline({ leadCreatedAt: lead.createdAt, signals: d.signals, changes: d.changes, events: d.events, people });
   const address = [[company.street, company.houseNumber].filter(Boolean).join(" "), [company.postcode, company.place].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const badges = [...new Set(open.map((s) => s.type))].slice(0, 2);
+  const from = (...fields: string[]) => fields.map((f) => company.fieldSources[f]).find(Boolean);
+  const size = COMPANY_SIZES.find((s) => s.id === company.sizeBand);
+  // A KVK number is only shown when the company shows it on its own website; Seinlo never fetches it from KVK.
+  const kvk = company.identifiers.find((i) => i.kind === "kvk" && i.source === "website");
+  const usesOsm = !!company.osmRef || Object.values(company.fieldSources).includes("osm");
 
   return (
     <div className="sn-wide sn-stack">
@@ -37,10 +45,10 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
         <Strength score={lead.score} />
       </header>
 
-      {company.nonMailing && (
+      {company.doNotContact && (
         <p className="sn-notice sn-notice--warn" role="note">
           <TriangleAlert strokeWidth={2} aria-hidden="true" />
-          Dit bedrijf heeft bij de KVK aangegeven geen ongevraagde reclame te willen. Stuur geen ongevraagde berichten.
+          Dit bedrijf wil niet benaderd worden. Stuur geen ongevraagde berichten.
         </p>
       )}
 
@@ -84,7 +92,7 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
             leadId={lead.id}
             initial={draft}
             defaultFormality={defaultFormality}
-            blocked={company.nonMailing ? "non_mailing" : open.length === 0 ? "no_signals" : null}
+            blocked={company.doNotContact ? "do_not_contact" : open.length === 0 ? "no_signals" : null}
           />
 
           <section className="sn-stack sn-stack--s" aria-labelledby="h-timeline">
@@ -112,23 +120,30 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
           <LeadControls leadId={lead.id} status={lead.status} feedback={lead.feedback} notes={lead.notes} dealValueCents={lead.dealValueCents}
             lostReason={lead.lostReason} feedbackReason={lead.feedbackReason}
             assignedTo={lead.assignedTo} team={d.team} userId={userId} />
-          <LeadAudit leadId={lead.id} audits={audits} origin={origin} hasWebsite={!!company.website} blocked={company.nonMailing} />
+          <LeadAudit leadId={lead.id} audits={audits} origin={origin} hasWebsite={!!company.website} blocked={company.doNotContact} />
 
           <section className="sn-card sn-stack sn-stack--s" aria-labelledby="h-company">
             <h2 id="h-company" className="sn-section__title">Bedrijfsgegevens</h2>
             <dl className="sn-facts">
-              {company.website && <Fact label="Website"><a className="sn-link" href={`https://${company.website}`} target="_blank" rel="noopener noreferrer nofollow">{company.website}</a></Fact>}
-              {address && <Fact label="Adres">{address}</Fact>}
-              {company.kvkNumber && <Fact label="KVK-nummer">{company.kvkNumber}</Fact>}
-              {company.legalForm && <Fact label="Rechtsvorm">{company.legalForm}</Fact>}
-              {company.mainSbi && <Fact label="Hoofdactiviteit">SBI {company.mainSbi}</Fact>}
-              <Fact label="Medewerkers">{company.employees === null ? "Onbekend" : company.employees}</Fact>
+              {company.website && <Fact label="Website" source={from("website_domain")}><a className="sn-link" href={`https://${company.website}`} target="_blank" rel="noopener noreferrer nofollow">{company.website}</a></Fact>}
+              {address && <Fact label="Adres" source={from("street", "postcode", "city", "municipality")}>{address}</Fact>}
+              {company.sectors.length > 0 && <Fact label="Soort bedrijf" source={from("sectors")}>{company.sectors.slice(0, 3).map(sectorName).join(", ")}</Fact>}
+              <Fact label="Grootte" source={size ? from("size_band") : undefined}>{size ? `${size.label} (${size.hint})` : "Nog onbekend"}</Fact>
+              {company.legalForm && <Fact label="Rechtsvorm" source={from("legal_form")}>{company.legalForm}</Fact>}
+              {kvk && <Fact label="KVK-nummer" source="website">{kvk.value}</Fact>}
             </dl>
-            {company.fromKvk && (
-              <p className="sn-body-s sn-muted">
-                Gegevens uit het Handelsregister, opgehaald op {dayText(company.fetchedAt).toLowerCase()}. Voor actuele informatie met juridische derdenwerking dient u altijd het Handelsregister te raadplegen.
-              </p>
+            {company.needsReverification && (
+              <p className="sn-body-s sn-muted">Seinlo controleert de gegevens van dit bedrijf opnieuw in openbare bronnen. Tot die tijd is alleen de naam bekend.</p>
             )}
+            <p className="sn-body-s sn-muted">
+              Bijgewerkt op {dayText(company.fetchedAt).toLowerCase()}.
+              {usesOsm && (
+                <>
+                  {" "}Kaartgegevens <a className="sn-link" href={OSM_COPYRIGHT_URL} target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}<span className="sn-visually-hidden"> (opent in nieuw venster)</span></a>
+                  {company.osmRef && <>, <a className="sn-link" href={osmUrl(company.osmRef)} target="_blank" rel="noopener noreferrer nofollow">bekijk op de kaart<span className="sn-visually-hidden"> (opent in nieuw venster)</span></a></>}.
+                </>
+              )}
+            </p>
           </section>
         </aside>
       </div>
@@ -136,8 +151,14 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div><dt>{label}</dt><dd>{children}</dd></div>;
+// One company fact, with the source it came from underneath.
+function Fact({ label, source, children }: { label: string; source?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}{source && <span className="sn-facts__source">{sourceLabel(source)}</span>}</dd>
+    </div>
+  );
 }
 
 function SignalCard({ s, plain = false }: { s: DetailSignal; plain?: boolean }) {

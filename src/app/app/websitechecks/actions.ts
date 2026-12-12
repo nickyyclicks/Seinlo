@@ -28,7 +28,7 @@ export async function createAudit(input: { url?: string; leadId?: string }): Pro
     if (!Id.safeParse(input.leadId).success) return fail("Deze lead bestaat niet.");
     const detail = await getLeadDetail(db, agency.id, input.leadId);
     if (!detail) return fail("Deze lead bestaat niet.");
-    if (detail.company.nonMailing) return fail("Dit bedrijf wil geen ongevraagde reclame. Seinlo maakt hier geen websitecheck voor.");
+    if (detail.company.doNotContact) return fail("Dit bedrijf wil niet benaderd worden. Seinlo maakt hier geen websitecheck voor.");
     if (!detail.company.website) return fail("Van dit bedrijf is geen website bekend.");
     url = detail.company.website;
     companyName = detail.company.name;
