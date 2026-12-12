@@ -1,6 +1,6 @@
 import { getSession, trialDaysLeft } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { amsterdamToday, euros } from "@/lib/dashboard";
+import { euros } from "@/lib/dashboard";
 import { PhoneTop, SideNav, TabBar, type NavAgency } from "./AppNav";
 
 export const metadata = { title: "Seinlo" };
@@ -14,8 +14,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (agency) {
     const days = trialDaysLeft(agency.trial_ends_at);
     const db = await createClient();
+    // The count next to Vandaag: companies from the latest search that are still new.
+    const { data: run } = await db.from("discovery_runs").select("id").eq("agency_id", agency.id).eq("status", "succeeded")
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
     const [today, won] = await Promise.all([
-      db.from("leads").select("id", { count: "exact", head: true }).eq("agency_id", agency.id).eq("shortlisted_on", amsterdamToday()),
+      run ? db.from("leads").select("id", { count: "exact", head: true }).eq("discovery_run_id", run.id).eq("status", "new") : Promise.resolve({ count: 0 }),
       db.from("leads").select("deal_value_cents").eq("agency_id", agency.id).eq("status", "won"),
     ]);
     const wonCents = ((won.data ?? []) as { deal_value_cents: number | null }[]).reduce((s, r) => s + (r.deal_value_cents ?? 0), 0);

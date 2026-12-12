@@ -197,6 +197,13 @@
 .sn-today__shapes .job { fill: var(--mint); } .sn-today__shapes .seo { fill: var(--beacon); } .sn-today__shapes .speed { fill: var(--sun); }
 .sn-today__shapes .grow { fill: var(--rose); } .sn-today__shapes .tender { fill: var(--sky); }
 .sn-today__search { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 34px; letter-spacing: -0.01em; }
+.sn-today__search-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); max-width: min(520px, calc(100% - 156px)); }
+.sn-today__search-action .sn-notice { margin: 0; }
+.sn-today__pulse > .sn-today__search-note { margin-top: var(--space-3); max-width: min(480px, calc(100% - 156px)); }
+.sn-today__search-note { margin: 0; max-width: 480px; font-size: 15px; line-height: 22px; color: var(--ink); }
+.sn-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.sn-refresh p { margin: 0; }
+.sn-refresh__error { color: var(--danger); }
 .sn-today__waiting { display: flex; flex-direction: column; gap: var(--space-4); }
 .sn-today__waiting p { margin: 0; max-width: 600px; }
 .sn-today__signals { list-style: none; margin: 0; }
@@ -329,6 +336,7 @@
   .sn-app__phonetop { display: flex; margin-bottom: var(--space-4); }
   .sn-app__phonetop .sn-sidenav__logo { padding: 0; }
   .sn-today__pulse { padding: var(--space-5); }
+  .sn-today__search-action, .sn-today__pulse > .sn-today__search-note { max-width: none; }
   .sn-today__pulse > .sn-today__shapes { position: static; order: -1; width: 72px; height: 72px; }
 }
 @media (max-width: 560px) {

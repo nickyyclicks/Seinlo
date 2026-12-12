@@ -36,19 +36,17 @@ Later phases read the profile with `profileFromRow`, `searchProvinces` and `prof
 
 Needs `ANTHROPIC_API_KEY` (server only). Without it the analysis is switched off and agencies fill in the profile themselves.
 
-## Company data (Phase 3, rebuilt in Phase 10)
+## Company data and the weekly search (Phase 3, rebuilt in Phase 10 and 11)
 
-One central company database, filled by sources that all deliver the same shape. Seinlo does **not** use the KVK API: companies are found through OpenStreetMap, placed with PDOK and described by their own websites. Every fact records its source. The full description, including what happened to earlier KVK data, is in [docs/data-architecture.md](docs/data-architecture.md).
+Seinlo uses neither the KVK API nor OpenStreetMap. On the Vandaag page an agency presses **Zoek nieuwe bedrijven**, once a week. Claude Haiku 5.5 searches the web for companies that fit the agency; Seinlo then reads each company's own website and keeps only companies that show a KVK number and a real Dutch address (checked at PDOK), that are not clearly a one-person business and that do not refuse sales approaches. The best ones with a current signal become leads: 10 per search for Freelancer, 15 for Bureau. Every fact records its source. Full description: [docs/data-architecture.md](docs/data-architecture.md).
 
-- `src/lib/data/source.ts`: the contract a source implements. `sources/osm.ts`: OpenStreetMap (Overpass API). `pdok.ts`: places and municipality codes.
-- `facts.ts`: the shared company facts and their validation. A company may be incomplete; no KVK number is needed.
-- `pipeline.ts` and `ingest.ts`: run a source, skip companies read recently, add the place, store through `record_company_facts`, log each run in `job_runs`.
+- `src/lib/ai/find-companies.ts`: the web search. `src/lib/discovery/`: reading a website, the checks, the whole search and its status.
+- `src/lib/data/facts.ts`: the shared company facts and their validation. `pdok.ts`: the address check.
+- Company page: **Controleer website opnieuw** reads the website again (once a week per company). Nothing runs in the background.
 
-In the database: `companies` (Seinlo's own id; sectors, size band, location, do-not-contact mark, per-field sources), `company_identifiers` (OpenStreetMap id, website domain, LEI, and a KVK number only when the company shows it on its own site), `company_snapshots` (raw records, kept only when they changed), `company_field_changes` (every change with old value, new value and source), `company_duplicate_candidates` (look-alikes kept for review, never merged automatically), `data_sources`, `postcode_areas`.
+In the database: `companies` (Seinlo's own id; sectors, size band, location, do-not-contact mark, per-field sources), `company_identifiers` (website domain, the KVK number the company shows on its own site, LEI), `company_snapshots` (raw records and the website profile, kept only when they changed), `company_field_changes`, `company_duplicate_candidates`, `data_sources`, `discovery_runs` (every search with its result), `discovery_skipped_domains` (websites that failed a check, left out for 90 days).
 
-OpenStreetMap data is under the ODbL: wherever it is shown, Seinlo credits "© OpenStreetMap-bijdragers" with a link.
-
-Run an import: `POST /api/jobs/ingest/osm` with `{"gemeente": "Groningen", "sectors": ["bakkerijen"], "max": 100}` and `Authorization: Bearer <CRON_SECRET>` (a local dev server also accepts calls from the same computer).
+Needs `ANTHROPIC_API_KEY`. A search costs a few cents (one Claude Haiku conversation with at most 8 web searches).
 
 ## Signals (Phase 4)
 
@@ -60,9 +58,9 @@ A signal is one finding about one company, always with: the company, type, detec
   - `seo-basics` (badge Vindbaarheid): hidden from Google, no title, no description, no main heading, plus minor items (sitemap, language, structured data, image descriptions).
   - `marketing-vacancy` (badge Vacature): marketing roles on the company's own careers page. Job boards have no allowed open API, so they are not used.
   - `growth` (badge Groei): a bigger size band or a move in the company history (from any source, each change names its source), a new location page on the website, growth phrases, several open jobs.
-- `engine.ts`: picks companies not checked in the last 7 days, keeps a website snapshot only when it changed, runs the detectors and stores results through `record_signal` / `close_signals`. The same finding seen again only refreshes `last_seen_at`; a changed finding replaces the old one, which stays as history; a problem that is gone is closed.
+- `engine.ts`: checks the companies it is given (or those not checked in the last 7 days), keeps a website snapshot only when it changed, runs the detectors and stores results through `record_signal` / `close_signals`. The same finding seen again only refreshes `last_seen_at`; a changed finding replaces the old one, which stays as history; a problem that is gone is closed.
 
-Run: `POST /api/jobs/signals` with `{"max": 25}` (same permission rules as the import).
+Run by hand: `POST /api/jobs/signals` with `{"max": 25}` and `Authorization: Bearer <CRON_SECRET>`. Normally signals are found during a search or with "Controleer website opnieuw".
 
 ## Lead scoring (Phase 5)
 
@@ -75,15 +73,14 @@ Every score is calculated by fixed rules, not by AI, so the same facts always gi
 | Evidence | 15 | number of signal types, independent sources and evidence items |
 | Feedback | -5 to +5 | the agency's thumbs up/down on earlier leads with the same signal types |
 
-Never a lead: inactive companies, companies marked "wil niet benaderd worden", companies outside the agency's provinces, the agency itself, companies without current signals. Every score (also excluded ones) is stored in `lead_scores` with its parts and explanation. Companies scoring 55 or more go on today's list: at most 5 a day (freelancer and trial) or 25 (agency), within the monthly limit. Thumbs up/down are stored in `lead_feedback` with the score they were given on.
+Never a lead: inactive companies, companies marked "wil niet benaderd worden", companies outside the agency's provinces, the agency itself, companies without current signals. Every score (also excluded ones) is stored in `lead_scores` with its parts and explanation. After a search the best companies (with at least one open signal) become leads, up to 10 or 15 per search. Thumbs up/down are stored in `lead_feedback` with the score they were given on.
 
-Run: `POST /api/jobs/score` (optionally `{"agencyId": "..."}`; `{"includeTest": true}` scores test companies without making leads).
 
 ## Leads and pipeline (Phase 6)
 
-- **Vandaag** (`/app`): today's recommended leads, each linking to its company page.
+- **Vandaag** (`/app`): the companies from the latest weekly search and the **Zoek nieuwe bedrijven** button, each company linking to its company page.
 - **Leads** (`/app/leads`): every lead the agency ever got, with search (company, place, reason; accents ignored), filters (status, signal, "Opgepakt door mij" for teams), sorting (score, newest, last updated, name) and 50 at a time. Filters live in the web address, so a filtered list can be bookmarked or shared with a colleague.
-- **Company page** (`/app/leads/[id]`): why the company is interesting and how the score was built, current and earlier signals with links to every piece of evidence, the company timeline (signals found and gone, changed company facts with their source, every pipeline step and who did it), company details with the source under each fact and the OpenStreetMap credit, a warning for companies that do not want to be contacted, and the pipeline card: status, who picks it up, deal value when won, notes, thumbs up/down.
+- **Company page** (`/app/leads/[id]`): why the company is interesting and how the score was built, current and earlier signals with links to every piece of evidence, the company timeline (signals found and gone, changed company facts with their source, every pipeline step and who did it), company details with the source under each fact, what the company's own website says about itself (services, social media, technologies), the **Controleer website opnieuw** button, a warning for companies that do not want to be contacted, and the pipeline card: status, who picks it up, deal value when won, notes, thumbs up/down.
 - **Pijplijn** (`/app/pijplijn`): Nieuw, Benaderd, Gesprek, Gewonnen, Verloren. Each card has a menu to move it to another step (works with keyboard and touch).
 
 Each agency only ever sees and changes its own leads; the same company can be a lead for two agencies, each with its own status. The database (`20261214000000_crm.sql`) records every status change, assignment and deal value in `lead_events` with who did it; users cannot write or edit that history. A lead can only be given to someone in the same agency. Code: `src/lib/leads.ts` (loading), `src/lib/leads-shared.ts` (filters, sorting, timeline), `src/app/app/leads/actions.ts` (saving).
@@ -139,12 +136,13 @@ Storage: `lead_outcomes` is written by the database whenever a lead becomes won 
 | 2 | Onboarding: Claude reads the agency website, the agency checks and saves its profile | Done |
 | 3 | Company data: central company database, deduplication, history | Done (rebuilt in Phase 10) |
 | 4 | Signals engine: website health, SEO, vacancies on own website, growth | Done (tested on example and live sites) |
-| 5 | Lead scoring, daily shortlist, feedback | Done (rules tested; database jobs not yet run against Supabase) |
+| 5 | Lead scoring, shortlist, feedback | Done (rules tested; database jobs not yet run against Supabase) |
 | 6 | Leads list with search and filters, company pages with timeline, pipeline (CRM) | Done (tested with sample data; waits for real leads) |
-| 6b | Free website check (Gemini, no account), TenderNed, Dutch messages | |
+| 6b | Free website check (Claude, no account), TenderNed, Dutch messages | |
 | 7 | Personal outreach drafts: first message, follow-up, call script, je/u, writing style, fact checks | Done (tested with sample data and the real AI) |
 | 8 | Branded website checks: real Lighthouse and homepage measurements, three recommendations, public link, view tracking | Done (tested on live sites; database rules tested locally) |
 | 9 | Win intelligence: won/lost with reasons, revenue, feedback reasons, own conversion, anonymous shared insights with data thresholds | Done (rules and calculations tested; insights appear once real outcomes come in) |
-| 10 | No KVK dependency: OpenStreetMap discovery, PDOK places, website facts, sources per fact, KVK data removed or replaced | Done (migration still to be run in Supabase) |
+| 10 | No KVK dependency: PDOK places, website facts, sources per fact, KVK data removed or replaced | Done |
+| 11 | Weekly live search with Claude Haiku: companies proven by their own website (KVK number, PDOK-checked address, no one-person business), "Controleer website opnieuw", OpenStreetMap removed | Done (migration still to be run in Supabase; search not yet tried with the real API) |
 | later | Billing with Mollie | |
 | later | Morning email, hiring and growth signals | |

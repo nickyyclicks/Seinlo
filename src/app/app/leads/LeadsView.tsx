@@ -43,7 +43,7 @@ export function LeadsView({ all, shown, filters, limit, team }: Props) {
       {all.length === 0 ? (
         <div className="sn-list"><div className="sn-empty">
           <p className="sn-empty__title">Je eerste leads komen eraan</p>
-          <p className="sn-empty__text">Seinlo zet elke ochtend nieuwe bedrijven op je lijst. Hier zie je ze daarna allemaal terug, ook die van eerdere dagen.</p>
+          <p className="sn-empty__text">Met de knop op Vandaag zoekt Seinlo elke week nieuwe bedrijven. Hier zie je ze daarna allemaal terug, ook die van eerdere weken.</p>
           <Link href="/app" className="sn-btn sn-btn--secondary sn-btn--small">Naar Vandaag</Link>
         </div></div>
       ) : shown.length === 0 ? (

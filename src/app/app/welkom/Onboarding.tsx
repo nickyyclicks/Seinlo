@@ -57,7 +57,7 @@ export function Onboarding({ agencyName, initial, aiAvailable }: { agencyName: s
         <header className="sn-ob__head">
           <h1 className="sn-display-l">Wat doet {agencyName}?</h1>
           <p className="sn-lead-text sn-muted">
-            Seinlo zoekt elke dag bedrijven die nu hulp nodig hebben. Om de juiste te vinden, moet het eerst weten wat je aanbiedt, voor wie en waar.
+            Seinlo zoekt elke week bedrijven die nu hulp nodig hebben. Om de juiste te vinden, moet het eerst weten wat je aanbiedt, voor wie en waar.
           </p>
         </header>
 

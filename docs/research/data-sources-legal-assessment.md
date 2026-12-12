@@ -4,6 +4,17 @@ Research date: 12 December 2026. Research only: nothing in the app, database or 
 
 This is not legal advice. It sets out what the licences, terms and laws say, what Seinlo can safely do now, and which questions a Dutch lawyer has to answer before launch.
 
+## Update 12 December 2026 (Phase 11): what Seinlo uses now
+
+This section records a product decision; it is not new legal research. The rest of this document is unchanged.
+
+- **OpenStreetMap is no longer used.** OSM-derived records were removed by migration `20261219000000_live_discovery.sql`, so the ODbL attribution and share-alike points in section 3 no longer apply to new data.
+- **Companies are found by a web search** (Claude Haiku 5.5 with Anthropic's web search tool, under Anthropic's paid commercial terms). The search only suggests a company name and website; nothing a search result says is stored as a fact.
+- **Every stored fact comes from the company's own website** (section 7 applies): KVK number, address, company form, services, social media pages and technologies. Phone numbers and e-mail addresses are not stored, only whether a contact route exists. robots.txt is respected and a site that says it does not want sales approaches is skipped.
+- **Clear one-person businesses (eenmanszaken) are left out**, which lowers the chance that company data is also personal data. The rule is lenient, so some companies run by one person can still come through: the GDPR points in section 7 still apply.
+- **The address is checked at PDOK** (section 5).
+- **Lawyer:** whether reading up to 10 pages per company website for a commercial lead service fits the text-and-data-mining exception, given that Seinlo honours robots.txt but not every machine-readable TDM opt-out format.
+
 ## How to read this
 
 Every finding has one of two labels:

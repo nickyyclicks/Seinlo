@@ -11,8 +11,8 @@ for (const f of fs.readdirSync(dir).sort()) await db.exec(fs.readFileSync(path.j
 let fails = 0; const ok = m => console.log("PASS", m), bad = m => { fails++; console.log("FAIL", m); };
 const as = async (role, uid, sql, p) => { await db.exec(`set role ${role}; select set_config('request.jwt.sub','${uid ?? ""}',false);`); try { return await db.query(sql, p); } finally { await db.exec("reset role;"); } };
 const svc = (sql, p) => as("service_role", null, sql, p);
-const rec = async (facts, raw, test = false, src = "osm") =>
-  (await svc(`select public.record_company_facts($1, null, 'osm', 'https://www.openstreetmap.org/x', $2, $3, $4) as r`, [src, facts, raw, test])).rows[0].r;
+const rec = async (facts, raw, test = false, src = "website") =>
+  (await svc(`select public.record_company_facts($1, null, 'website', 'https://example.nl/', $2, $3, $4) as r`, [src, facts, raw, test])).rows[0].r;
 const u = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('a@x.nl','{"agency_name":"A"}') returning id`)).rows[0].id;
 let q;
 // ---- Phase 6 checks ----
@@ -21,7 +21,7 @@ const u2 = (await db.query(`insert into auth.users (email, raw_user_meta_data) v
 const ag2 = (await db.query(`select agency_id from agency_members where user_id=$1`, [u2])).rows[0].agency_id;
 const u3 = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('c@x.nl','{"agency_name":"C"}') returning id`)).rows[0].id;
 await db.query(`insert into agency_members (agency_id, user_id, role) values ($1, $2, 'member')`, [ag, u3]); // colleague in A
-const c = (await svc(`select public.record_company_facts('osm', null, 'osm', 'x', '{"identifiers":[{"kind":"osm","value":"node/11112222"}],"name":"Kapper Joop","name_normalized":"kapper joop","province":"Groningen"}', '{}', false) as r`)).rows[0].r.company_id;
+const c = (await svc(`select public.record_company_facts('website', null, 'website', 'x', '{"identifiers":[{"kind":"domain","value":"b11112222.nl"}],"name":"Kapper Joop","name_normalized":"kapper joop","province":"Groningen"}', '{}', false) as r`)).rows[0].r.company_id;
 const lead = (await svc(`insert into leads (agency_id, company_id, score, reason) values ($1, $2, 70, 'x') returning id`, [ag, c])).rows[0].id;
 const lead2 = (await svc(`insert into leads (agency_id, company_id, score, reason) values ($1, $2, 70, 'x') returning id`, [ag2, c])).rows[0].id;
 q = await as("authenticated", u, `update leads set status='contacted' where id=$1 returning status`, [lead]);

@@ -1,5 +1,6 @@
 const { scoreLead, sizeOf } = require("../.build/lib/scoring/score.js");
-const { readSectors, readServices, sectorMatch, sectorsFromOsm, sectorGroup, SECTORS } = require("../.build/lib/scoring/dictionaries.js");
+const { readSectors, readServices, sectorMatch, sectorGroup, SECTORS } = require("../.build/lib/scoring/dictionaries.js");
+const { sectorsFromText } = require("../.build/lib/discovery/read-company.js");
 let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log(c ? "PASS" : "FAIL", m); };
 const now = new Date("2026-12-11T09:00:00Z");
 const daysAgo = (d) => new Date(now.getTime() - d * 864e5).toISOString();
@@ -15,9 +16,9 @@ const rs = readSectors(["Horeca", "MKB", "Ruimtevaart"]);
 ok(rs.recognised.length === 1 && rs.anyBusiness[0] === "MKB" && rs.unrecognised[0] === "Ruimtevaart", "sectors: recognised / any business / unknown kept apart");
 ok(sectorMatch(readSectors(["kapsalons"]), ["kappers_beauty"])?.sector === "kappers en beauty" && !sectorMatch(readSectors(["kapsalons"]), ["horeca"]), "sector match by Seinlo sector id");
 ok(new Set(SECTORS.map((x) => x.id)).size === SECTORS.length && SECTORS.every((x) => /^[a-z0-9_]+$/.test(x.id) && /^[A-X]$/.test(x.group)), "sector ids unique, groups A..X");
-ok(sectorsFromOsm({ shop: "bakery" }).join() === "detailhandel,bakkerijen,food", "OSM shop=bakery: retail, bakery, food");
-ok(sectorsFromOsm({ shop: "hairdresser" }).join() === "kappers_beauty", "OSM hairdresser is not counted as retail");
-ok(sectorsFromOsm({ amenity: "restaurant;cafe" }).includes("cafes") && sectorsFromOsm({ amenity: "bench" }).length === 0, "OSM: several values; street furniture is no business");
+ok(sectorsFromText("Bakkerij Jansen | Ambachtelijk brood en banket").includes("bakkerijen"), "a bakery website: sector bakeries, from its own words");
+ok(sectorsFromText("Kapsalon Mooi. Knippen en kleuren in Assen").join() === "kappers_beauty", "a hair salon website is not counted as retail");
+ok(sectorsFromText("Welkom bij ons").length === 0 && !sectorsFromText("Dictee oefenen").includes("ict_software"), "no sector without a recognisable word; short words only match whole words");
 ok(sectorGroup(["bakkerijen"]) === "G" && sectorGroup(["horeca", "restaurants"]) === "I" && sectorGroup([]) === null, "sector group for statistics");
 ok(sizeOf(1) === "zzp" && sizeOf(6) === "klein" && sizeOf(30) === "mkb" && sizeOf(300) === "groot", "size buckets");
 

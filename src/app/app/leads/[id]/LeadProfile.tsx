@@ -6,11 +6,11 @@ import type { LeadDetail } from "@/lib/leads";
 import { buildTimeline, dayText, sourceLabel, type DetailSignal } from "@/lib/leads-shared";
 import { COMPANY_SIZES } from "@/lib/agency-profile";
 import { sectorName } from "@/lib/scoring/dictionaries";
-import { OSM_ATTRIBUTION, OSM_COPYRIGHT_URL, osmUrl } from "@/lib/data/sources/osm";
 import type { OutreachDraft } from "@/lib/outreach/store";
 import { LeadControls } from "./LeadControls";
 import { Outreach } from "./Outreach";
 import { LeadAudit } from "./LeadAudit";
+import { RefreshButton } from "./RefreshButton";
 import type { AuditListItem } from "@/lib/audit/store";
 
 const nl = (v: number) => String(v).replace(".", ",");
@@ -30,7 +30,6 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
   const size = COMPANY_SIZES.find((s) => s.id === company.sizeBand);
   // A KVK number is only shown when the company shows it on its own website; Seinlo never fetches it from KVK.
   const kvk = company.identifiers.find((i) => i.kind === "kvk" && i.source === "website");
-  const usesOsm = !!company.osmRef || Object.values(company.fieldSources).includes("osm");
 
   return (
     <div className="sn-wide sn-stack">
@@ -75,6 +74,7 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
 
           <section className="sn-stack sn-stack--s" aria-labelledby="h-signals">
             <div className="sn-section"><h2 id="h-signals" className="sn-section__title">Signalen</h2></div>
+            <RefreshButton leadId={lead.id} checkedAt={company.websiteCheckedAt} blocked={company.doNotContact || !company.website} />
             {open.length === 0 ? (
               <div className="sn-card"><p className="sn-body sn-muted">Er zijn op dit moment geen actuele signalen voor dit bedrijf.</p></div>
             ) : (
@@ -133,21 +133,41 @@ export function LeadProfile({ d, userId, draft, defaultFormality, audits, origin
               {kvk && <Fact label="KVK-nummer" source="website">{kvk.value}</Fact>}
             </dl>
             {company.needsReverification && (
-              <p className="sn-body-s sn-muted">Seinlo controleert de gegevens van dit bedrijf opnieuw in openbare bronnen. Tot die tijd is alleen de naam bekend.</p>
+              <p className="sn-body-s sn-muted">Dit bedrijf kwam uit een bron die Seinlo niet meer gebruikt. Daarom zijn alleen de naam en de eigen website bekend.</p>
             )}
-            <p className="sn-body-s sn-muted">
-              Bijgewerkt op {dayText(company.fetchedAt).toLowerCase()}.
-              {usesOsm && (
-                <>
-                  {" "}Kaartgegevens <a className="sn-link" href={OSM_COPYRIGHT_URL} target="_blank" rel="noopener noreferrer">{OSM_ATTRIBUTION}<span className="sn-visually-hidden"> (opent in nieuw venster)</span></a>
-                  {company.osmRef && <>, <a className="sn-link" href={osmUrl(company.osmRef)} target="_blank" rel="noopener noreferrer nofollow">bekijk op de kaart<span className="sn-visually-hidden"> (opent in nieuw venster)</span></a></>}.
-                </>
-              )}
-            </p>
+            <p className="sn-body-s sn-muted">Bijgewerkt op {dayText(company.fetchedAt).toLowerCase()}.{address && from("postcode") === "website" && " Het adres staat op de eigen website en is gecontroleerd bij PDOK, het adressenbestand van de overheid."}</p>
           </section>
+
+          {company.profile && <SiteProfile p={company.profile} />}
         </aside>
       </div>
     </div>
+  );
+}
+
+// What the company says about itself on its own website: facts with the page they come from, no assessment.
+function SiteProfile({ p }: { p: NonNullable<LeadDetail["company"]["profile"]> }) {
+  const routes = [
+    p.contact.form && "contactformulier", p.contact.phone && "telefoon", p.contact.email && "e-mail",
+    p.contact.whatsapp && "WhatsApp", p.contact.booking && "online afspraak maken",
+  ].filter(Boolean) as string[];
+  const ext = (url: string, text: string) => (
+    <a className="sn-link" href={url} target="_blank" rel="noopener noreferrer nofollow">{text}<span className="sn-visually-hidden"> (opent in nieuw venster)</span></a>
+  );
+  return (
+    <section className="sn-card sn-stack sn-stack--s" aria-labelledby="h-site">
+      <h2 id="h-site" className="sn-section__title">Op hun website</h2>
+      <dl className="sn-facts">
+        {p.services.length > 0 && <Fact label="Diensten en producten">{p.services.slice(0, 8).map((x) => x.name).join(", ")}</Fact>}
+        {routes.length > 0 && <Fact label="Contact">{routes.join(", ")}{p.contact.contactPage && <> ({ext(p.contact.contactPage, "contactpagina")})</>}</Fact>}
+        {p.socials.length > 0 && <Fact label="Sociale media">{p.socials.map((x, i) => <span key={x.network}>{i > 0 && ", "}{ext(x.url, x.network)}</span>)}</Fact>}
+        {p.technologies.length > 0 && <Fact label="Techniek">{p.technologies.map((x) => x.name).join(", ")}</Fact>}
+        {p.careersPage && <Fact label="Vacatures">{ext(p.careersPage, "werken-bij-pagina")}</Fact>}
+        {p.locations > 1 && <Fact label="Vestigingen">Meer dan één, volgens de website</Fact>}
+        {p.openingHours && <Fact label="Openingstijden">Staan op de website</Fact>}
+      </dl>
+      <p className="sn-body-s sn-muted">Gelezen op {dayText(p.checkedAt).toLowerCase()}, van de eigen website van het bedrijf.</p>
+    </section>
   );
 }
 

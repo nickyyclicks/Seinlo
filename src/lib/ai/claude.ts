@@ -2,7 +2,8 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { requireEnv } from "@/lib/env.server";
 
-// Claude is only used for logged-in (paying or trial) users. The free website check uses Gemini.
+// Claude is the only AI provider in Seinlo (paid API, not used for training). The free website check for
+// visitors will use Claude too: free Gemini may not be offered to users in the EU.
 export const CLAUDE_MODEL = "claude-opus-5-5";
 
 let client: Anthropic | null = null;

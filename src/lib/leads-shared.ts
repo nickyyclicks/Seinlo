@@ -113,7 +113,7 @@ const HIDDEN_FIELDS = new Set(["latitude", "longitude", "name_normalized"]);
 
 // The name of a data source as people know it.
 export const SOURCE_LABELS: Record<string, string> = {
-  osm: "OpenStreetMap", pdok: "PDOK", website: "Website van het bedrijf", seinlo: "Seinlo", gleif: "GLEIF", tenderned: "TenderNed", kvk: "KVK (oude koppeling)",
+  osm: "OpenStreetMap (oude koppeling)", pdok: "PDOK", website: "Website van het bedrijf", seinlo: "Seinlo", gleif: "GLEIF", tenderned: "TenderNed", kvk: "KVK (oude koppeling)",
 };
 export const sourceLabel = (id: string) => SOURCE_LABELS[id] ?? id;
 

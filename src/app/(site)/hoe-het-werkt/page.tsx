@@ -5,7 +5,7 @@ import { CtaBlock } from "@/components/CtaBlock";
 
 export const metadata = {
   title: "Hoe Seinlo werkt",
-  description: "Van je eigen website tot een gewonnen klant: zo vindt Seinlo elke ochtend bedrijven die nu marketinghulp nodig hebben.",
+  description: "Van je eigen website tot een gewonnen klant: zo vindt Seinlo elke week bedrijven die nu marketinghulp nodig hebben.",
 };
 
 export default function HowItWorksPage() {
@@ -14,7 +14,7 @@ export default function HowItWorksPage() {
       <div className="sn-wrap">
         <header className="sn-pagehead">
           <p className="sn-kicker">Hoe het werkt</p>
-          <h1 className="sn-display-xl">Elke ochtend weten wie je belt, en waarom.</h1>
+          <h1 className="sn-display-xl">Elke week weten wie je belt, en waarom.</h1>
           <p className="sn-pagehead__lead">
             Seinlo doet het speurwerk dat je nu uren kost. Zes stappen, van je eigen website tot een gewonnen klant.
           </p>
@@ -47,9 +47,9 @@ export default function HowItWorksPage() {
           <li className="sn-step">
             <div className="sn-step__body">
               <span className="sn-step__num">2</span>
-              <h2 className="sn-heading">Seinlo kijkt elke dag naar de markt</h2>
+              <h2 className="sn-heading">Seinlo zoekt bedrijven die bij je passen</h2>
               <p className="sn-body sn-muted">
-                Marketingvacatures, trage websites, groei in het nieuws en aanbestedingen op TenderNed. Alleen in jouw regio en voor jouw diensten.
+                Eén klik per week: Seinlo zoekt op het web en controleert elk bedrijf op zijn eigen website, met KVK-nummer en adres. Dan kijkt het naar marketingvacatures, trage websites en groei. Alleen in jouw regio en voor jouw diensten.
               </p>
             </div>
             <div className="sn-step__art sn-block--sun" aria-hidden="true">
@@ -78,8 +78,8 @@ export default function HowItWorksPage() {
               <span className="sn-step__num">4</span>
               <h2 className="sn-heading">Je krijgt een korte lijst met de beste leads</h2>
               <p className="sn-body sn-muted">
-                Elke lead krijgt een score van 0 tot 100, een reden in gewone taal en links naar het bewijs. In de app en
-                elke ochtend in je mail.
+                Elke lead krijgt een score van 0 tot 100, een reden in gewone taal en links naar het bewijs. Elke week
+                10 of 15 nieuwe bedrijven, afhankelijk van je abonnement.
               </p>
             </div>
             <div className="sn-step__art sn-block--beacon" aria-hidden="true">

@@ -6,7 +6,7 @@ export const metadata = {
 };
 
 const POINTS = [
-  { block: "signal", title: "Alleen bedrijfsgegevens", text: "Seinlo werkt met openbare zakelijke informatie: OpenStreetMap, het adressenregister van de overheid (PDOK), aanbestedingen, vacatures en websites van bedrijven. Geen persoonsprofielen." },
+  { block: "signal", title: "Alleen bedrijfsgegevens", text: "Seinlo werkt met openbare zakelijke informatie: de eigen websites van bedrijven, het adressenregister van de overheid (PDOK), aanbestedingen en vacatures. Eenmanszaken slaat Seinlo over. Geen persoonsprofielen." },
   { block: "beacon", title: "Geen spam", text: "Geen massamail en geen LinkedIn-automatisering. Jij verstuurt elk bericht zelf, zodat het persoonlijk blijft en je accounts veilig zijn." },
   { block: "mint", title: "Anonieme inzichten", text: "Gewonnen en verloren leads gebruikt Seinlo alleen gebundeld en anoniem. Niemand ziet welk bureau welke klant won." },
   { block: "sky", title: "In de EU, met bron", text: "Seinlo draait op servers in de Europese Unie. Bij elk gegeven en elk signaal zie je waar het vandaan komt." },

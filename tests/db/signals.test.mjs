@@ -11,15 +11,15 @@ for (const f of fs.readdirSync(dir).sort()) await db.exec(fs.readFileSync(path.j
 let fails = 0; const ok = m => console.log("PASS", m), bad = m => { fails++; console.log("FAIL", m); };
 const as = async (role, uid, sql, p) => { await db.exec(`set role ${role}; select set_config('request.jwt.sub','${uid ?? ""}',false);`); try { return await db.query(sql, p); } finally { await db.exec("reset role;"); } };
 const svc = (sql, p) => as("service_role", null, sql, p);
-const rec = async (facts, raw, test = false, src = "osm") =>
-  (await svc(`select public.record_company_facts($1, null, 'osm', 'https://www.openstreetmap.org/x', $2, $3, $4) as r`, [src, facts, raw, test])).rows[0].r;
+const rec = async (facts, raw, test = false, src = "website") =>
+  (await svc(`select public.record_company_facts($1, null, 'website', 'https://example.nl/', $2, $3, $4) as r`, [src, facts, raw, test])).rows[0].r;
 const u = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('a@x.nl','{"agency_name":"A"}') returning id`)).rows[0].id;
 let q;
 // ---- Phase 4/5 checks ----
 const ag = (await db.query(`select agency_id from agency_members where user_id=$1`, [u])).rows[0].agency_id;
 const u2 = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('b@x.nl','{"agency_name":"B"}') returning id`)).rows[0].id;
-const c = (await svc(`select public.record_company_facts('osm', null, 'osm', 'x', '{"identifiers":[{"kind":"osm","value":"node/11112222"}],"name":"Kapper Joop","name_normalized":"kapper joop","province":"Groningen","website_domain":"joop.nl"}', '{}', false) as r`)).rows[0].r.company_id;
-const ct = (await svc(`select public.record_company_facts('osm', null, 'osm', 'x', '{"identifiers":[{"kind":"osm","value":"node/33334444"}],"name":"Test BV","name_normalized":"test bv"}', '{}', true) as r`)).rows[0].r.company_id;
+const c = (await svc(`select public.record_company_facts('website', null, 'website', 'x', '{"identifiers":[{"kind":"domain","value":"b11112222.nl"}],"name":"Kapper Joop","name_normalized":"kapper joop","province":"Groningen","website_domain":"joop.nl"}', '{}', false) as r`)).rows[0].r.company_id;
+const ct = (await svc(`select public.record_company_facts('website', null, 'website', 'x', '{"identifiers":[{"kind":"domain","value":"b33334444.nl"}],"name":"Test BV","name_normalized":"test bv"}', '{}', true) as r`)).rows[0].r.company_id;
 const sig = async (company, fp, test = false, det = "website_health", type = "speed") => (await svc(
   `select public.record_signal($1, $5::signal_type, $4, 1::smallint, $2, 'Site is traag', 'Website', 'https://joop.nl', '{"issues":["slow"]}', 0.8, '{}', null, null, $3) as r`, [company, fp, test, det, type])).rows[0].r;
 let s = await sig(c, "slow");

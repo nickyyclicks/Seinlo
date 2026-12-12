@@ -11,7 +11,7 @@ type Item = EvidenceItem & { confidence: number; source: string };
 
 const SIZE_ORDER = ["zzp", "klein", "mkb", "middel", "groot"];
 const SIZE_LABEL: Record<string, string> = { zzp: "zzp (1 persoon)", klein: "klein (2 tot 9 mensen)", mkb: "mkb (10 tot 49 mensen)", middel: "middelgroot (50 tot 249 mensen)", groot: "groot (250 of meer)" };
-const SOURCE_LABEL: Record<string, string> = { osm: "OpenStreetMap", website: "website van het bedrijf", pdok: "PDOK", gleif: "GLEIF", tenderned: "TenderNed", seinlo: "Seinlo" };
+const SOURCE_LABEL: Record<string, string> = { website: "website van het bedrijf", pdok: "PDOK", gleif: "GLEIF", tenderned: "TenderNed", seinlo: "Seinlo" };
 const sourceLabel = (id: string | null | undefined) => (id ? SOURCE_LABEL[id] ?? id : "onbekende bron");
 const str = (v: unknown) => (typeof v === "string" ? v.replace(/^"|"$/g, "") : v == null ? "" : String(v));
 

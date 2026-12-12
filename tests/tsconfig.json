@@ -32,7 +32,7 @@
     "../src/lib/signals/parse.ts",
     "../src/lib/data/facts.ts",
     "../src/lib/data/pdok.ts",
-    "../src/lib/data/pipeline.ts",
-    "../src/lib/data/sources/osm.ts"
+    "../src/lib/discovery/read-company.ts",
+    "../src/lib/discovery/check.ts"
   ]
 }

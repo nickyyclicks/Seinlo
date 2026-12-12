@@ -18,8 +18,8 @@ const mkAgency = async (i) => {
   return { u, ag };
 };
 let kvk = 10000000;
-const comp = async (o = {}) => (await svc(`select public.record_company_facts('osm', null, 'osm', 'x', $1, '{}', false) as r`,
-  [JSON.stringify({ identifiers: [{ kind: "osm", value: "node/" + kvk++ }], name: "Bedrijf " + kvk, name_normalized: "bedrijf " + kvk, province: "Groningen", sector_group: "I", size_band: "klein", ...o })])).rows[0].r.company_id;
+const comp = async (o = {}) => (await svc(`select public.record_company_facts('website', null, 'website', 'x', $1, '{}', false) as r`,
+  [JSON.stringify({ identifiers: [{ kind: "domain", value: "b" + kvk++ + ".nl" }], name: "Bedrijf " + kvk, name_normalized: "bedrijf " + kvk, province: "Groningen", sector_group: "I", size_band: "klein", ...o })])).rows[0].r.company_id;
 const sig = async (c, type) => (await svc(`insert into signals (company_id, type, summary, source_name, source_url, fingerprint) values ($1, $2, 'x', 'x', 'https://x.nl', gen_random_uuid()::text) returning id`, [c, type])).rows[0].id;
 const mkLead = async (ag, c, signals, score = 75) => (await svc(`insert into leads (agency_id, company_id, score, reason, signal_ids) values ($1, $2, $3, 'x', $4) returning id`, [ag, c, score, signals])).rows[0].id;
 const setStatus = (uid, id, s, extra = "") => as("authenticated", uid, `update leads set status=$2${extra} where id=$1 returning id`, [id, s]);

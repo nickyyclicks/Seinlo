@@ -12,7 +12,7 @@ function metaContent(html: string, key: string, by: "name" | "property" = "name"
   return null;
 }
 
-function textOf(html: string): string {
+export function textOf(html: string): string {
   return decode(
     html
       .replace(/<!--[\s\S]*?-->/g, " ")
@@ -61,8 +61,7 @@ export function parseHome(html: string, pageUrl: string, now = new Date()): Home
 
   // A KVK number the company shows itself (usually in the footer or on the contact page). Seinlo only
   // stores it as an identifier, so the same company is recognised across sources; it is never looked up at KVK.
-  const kvk = text.match(/\b(?:k\.?v\.?k\.?|kamer van koophandel)(?:[\s-]*(?:-?nummer|nr\.?|no\.?|number))?\s*[:.#]?\s*([0-9]{8})\b/i);
-  const kvkNumber = kvk ? kvk[1] : null;
+  const kvkNumber = findKvk(text);
 
   const growthPhrases = [...new Set(text.split("\n").filter((l) => l.length <= 160 && GROWTH.test(l)).map((l) => l.slice(0, 160)))].slice(0, 5);
 
@@ -86,6 +85,12 @@ export function parseHome(html: string, pageUrl: string, now = new Date()): Home
     growthPhrases,
     kvkNumber,
   };
+}
+
+// A KVK number written on a page: "KvK 12345678", "KVK-nummer: 1234 5678", "Kamer van Koophandel nr. 12345678".
+export function findKvk(text: string): string | null {
+  const m = text.match(/\b(?:k\.?v\.?k\.?|kamer van koophandel)(?:[\s-]*(?:-?nummer|nr\.?|no\.?|number|inschrijving))?\s*[:.#]?\s*([0-9]{4}\s?[0-9]{4})(?![0-9])/i);
+  return m ? m[1].replace(/\s/g, "") : null;
 }
 
 // ---------- robots.txt ----------

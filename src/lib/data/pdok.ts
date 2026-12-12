@@ -1,6 +1,6 @@
 // PDOK Locatieserver: the government's free location service (BAG addresses, public domain).
-// Used to place companies: postcode to place, coordinates to place, and municipality name to the
-// official municipality code (which OpenStreetMap uses for municipality boundaries).
+// Used to check the address a company shows on its own website (postcode + house number is a real
+// address) and to place it: street, place, municipality and province.
 //
 // Pure code (no server imports): fetch is passed in, so it can be tested without the internet.
 // Every function returns null when PDOK has no answer or cannot be reached; callers carry on
@@ -41,22 +41,21 @@ export async function placeForPostcode(postcode: string, fetchImpl: Fetch = fetc
   return place(doc);
 }
 
-// City, municipality and province for a point, from the nearest address within 150 metres. Only the
-// place is used, never the street or house number of that nearest address: it may be a neighbour.
-export async function placeForPoint(lat: number, lon: number, fetchImpl: Fetch = fetch): Promise<Place | null> {
-  const docs = await query(fetchImpl, `reverse?lat=${lat}&lon=${lon}&type=adres&rows=1&fl=woonplaatsnaam,gemeentenaam,provincienaam,afstand`);
-  const doc = docs?.[0];
-  if (!doc || typeof doc.afstand !== "number" || doc.afstand > 150) return null;
-  return place(doc);
-}
+export type Address = Place & { street: string; house_number: string; postcode: string; latitude: number | null; longitude: number | null };
 
-// The official municipality name and four-digit code for what someone typed ("groningen" -> 0014).
-export async function findMunicipality(name: string, fetchImpl: Fetch = fetch): Promise<{ name: string; code: string; province: string | null } | null> {
-  const docs = await query(fetchImpl, `free?q=${encodeURIComponent(name)}&fq=type:gemeente&fl=gemeentenaam,gemeentecode,provincienaam&rows=5`);
-  if (!docs?.length) return null;
-  const wanted = name.trim().toLowerCase();
-  const doc = docs.find((d) => str(d.gemeentenaam)?.toLowerCase() === wanted) ?? docs[0];
-  const code = str(doc.gemeentecode), official = str(doc.gemeentenaam);
-  if (!code || !/^[0-9]{4}$/.test(code) || !official) return null;
-  return { name: official, code, province: provinceFromPdok(str(doc.provincienaam)) };
+// Checks that a postcode and house number together are a real address (BAG), and returns the street
+// and place. Used to confirm the address a company shows on its own website.
+export async function findAddress(postcode: string, houseNumber: string, fetchImpl: Fetch = fetch): Promise<Address | null> {
+  const number = houseNumber.match(/^\d{1,5}/)?.[0];
+  if (!/^[1-9][0-9]{3}[A-Z]{2}$/.test(postcode) || !number) return null;
+  const docs = await query(fetchImpl, `free?q=*:*&fq=type:adres&fq=postcode:${postcode}&fq=huisnummer:${number}&rows=1&fl=straatnaam,huisnummer,postcode,woonplaatsnaam,gemeentenaam,provincienaam,centroide_ll`);
+  const doc = docs?.[0];
+  if (!doc || doc.postcode !== postcode || String(doc.huisnummer) !== number) return null;
+  const street = str(doc.straatnaam);
+  if (!street) return null;
+  const point = String(doc.centroide_ll ?? "").match(/POINT\(([\d.]+) ([\d.]+)\)/);
+  return {
+    ...place(doc), street, house_number: houseNumber.replace(/\s+/g, "").slice(0, 20), postcode,
+    longitude: point ? Number(point[1]) : null, latitude: point ? Number(point[2]) : null,
+  };
 }

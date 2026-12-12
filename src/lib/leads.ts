@@ -1,4 +1,5 @@
 import "server-only";
+import type { CompanyProfile } from "@/lib/discovery/read-company";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { SignalType } from "@/components/SignalBadge";
 import type { DetailSignal, EvidenceLink, FieldChange, LeadEvent, FeedbackReason, LeadListItem, LeadStatus, LostReason } from "./leads-shared";
@@ -60,12 +61,14 @@ export type LeadDetail = {
     id: string; name: string; legalForm: string | null; street: string | null; houseNumber: string | null; postcode: string | null;
     place: string; province: string | null; sectors: string[]; sizeBand: string | null; website: string | null;
     doNotContact: boolean; needsReverification: boolean; fetchedAt: string;
-    // Where each fact came from: field -> source id (osm, website, pdok, seinlo, ...).
+    // Where each fact came from: field -> source id (website, pdok, seinlo, ...).
     fieldSources: Record<string, string>;
     // Ids that other sources use for this company. kvk: only ever one the company shows on its own website.
     identifiers: { kind: string; value: string; source: string }[];
-    // The OpenStreetMap object this company was found as, when there is one (for the credit and link).
-    osmRef: string | null;
+    // What the company's own website says about it (services, social media, technologies, contact routes).
+    profile: (CompanyProfile & { checkedAt: string }) | null;
+    // When Seinlo last checked the website for signals (for the "check again" button, once a week).
+    websiteCheckedAt: string | null;
   };
   signals: DetailSignal[];
   changes: FieldChange[];
@@ -93,6 +96,10 @@ export async function getLeadDetail(db: SupabaseClient, agencyId: string, leadId
     db.from("agency_members").select("user_id").eq("agency_id", agencyId).order("created_at"),
     db.from("company_identifiers").select("kind, value, source_id").eq("company_id", lead.company_id),
   ]);
+  const [{ data: prof }, { data: web }] = await Promise.all([
+    db.from("company_snapshots").select("data, taken_at").eq("company_id", lead.company_id).eq("kind", "profile").order("taken_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("company_snapshots").select("last_seen_at").eq("company_id", lead.company_id).eq("kind", "website").not("data->>domain", "is", null).order("last_seen_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
   if (!c) return null; // a test company, or removed
   const ids = ((members ?? []) as { user_id: string }[]).map((m) => m.user_id);
   const { data: profiles } = ids.length ? await db.from("profiles").select("id, full_name").in("id", ids) : { data: [] };
@@ -116,7 +123,9 @@ export async function getLeadDetail(db: SupabaseClient, agencyId: string, leadId
       place: (company.municipality ?? company.city ?? "") as string, province: company.province as string | null,
       sectors: company.sectors ?? [], sizeBand: company.size_band as string | null, website: company.website_domain as string | null,
       doNotContact: !!company.do_not_contact, needsReverification: !!company.needs_reverification, fetchedAt: company.last_seen_at as string,
-      fieldSources, identifiers, osmRef: identifiers.find((i) => i.kind === "osm")?.value ?? null,
+      fieldSources, identifiers,
+      profile: prof ? { ...(prof.data as CompanyProfile), checkedAt: ((prof.data as { checkedAt?: string }).checkedAt ?? prof.taken_at) as string } : null,
+      websiteCheckedAt: (web?.last_seen_at as string | undefined) ?? null,
     },
     signals: ((sig ?? []) as { id: string; type: SignalType; summary: string; confidence: number; source_name: string; source_url: string; detected_at: string; last_seen_at: string | null; resolved_at: string | null; evidence: unknown }[])
       .filter((s) => SHOWN.includes(s.type))

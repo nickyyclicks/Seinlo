@@ -11,15 +11,15 @@ for (const f of fs.readdirSync(dir).sort()) await db.exec(fs.readFileSync(path.j
 let fails = 0; const ok = m => console.log("PASS", m), bad = m => { fails++; console.log("FAIL", m); };
 const as = async (role, uid, sql, p) => { await db.exec(`set role ${role}; select set_config('request.jwt.sub','${uid ?? ""}',false);`); try { return await db.query(sql, p); } finally { await db.exec("reset role;"); } };
 const svc = (sql, p) => as("service_role", null, sql, p);
-const rec = async (facts, raw, test = false, src = "osm") =>
-  (await svc(`select public.record_company_facts($1, null, 'osm', 'https://www.openstreetmap.org/x', $2, $3, $4) as r`, [src, facts, raw, test])).rows[0].r;
+const rec = async (facts, raw, test = false, src = "website") =>
+  (await svc(`select public.record_company_facts($1, null, 'website', 'https://example.nl/', $2, $3, $4) as r`, [src, facts, raw, test])).rows[0].r;
 const u = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('a@x.nl','{"agency_name":"A"}') returning id`)).rows[0].id;
 let q;
 const ag = (await db.query(`select agency_id from agency_members where user_id=$1`, [u])).rows[0].agency_id;
 const u2 = (await db.query(`insert into auth.users (email, raw_user_meta_data) values ('b@x.nl','{"agency_name":"B"}') returning id`)).rows[0].id;
 const ag2 = (await db.query(`select agency_id from agency_members where user_id=$1`, [u2])).rows[0].agency_id;
-const comp0 = async (kvk) => (await svc(`select public.record_company_facts('osm', null, 'osm', 'x', $1, '{}', false) as r`,
-  [JSON.stringify({ identifiers: [{ kind: "osm", value: "node/" + kvk }], name: "Bedrijf " + kvk, name_normalized: "bedrijf " + kvk, province: "Groningen" })])).rows[0].r.company_id;
+const comp0 = async (kvk) => (await svc(`select public.record_company_facts('website', null, 'website', 'x', $1, '{}', false) as r`,
+  [JSON.stringify({ identifiers: [{ kind: "domain", value: "b" + kvk + ".nl" }], name: "Bedrijf " + kvk, name_normalized: "bedrijf " + kvk, province: "Groningen" })])).rows[0].r.company_id;
 const comp = async (kvk, noContact) => { const id = await comp0(kvk); if (noContact) await svc(`select public.mark_do_not_contact($1, $2)`, [id, "test"]); return id; };
 const c = await comp("11112222", false), cNo = await comp("33334444", true);
 const lead = (await svc(`insert into leads (agency_id, company_id, score, reason) values ($1, $2, 70, 'x') returning id`, [ag, c])).rows[0].id;

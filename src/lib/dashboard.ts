@@ -25,12 +25,14 @@ export function amsterdamToday() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
 }
 
-export async function todaysLeads(db: SupabaseClient, agencyId: string): Promise<TodayLead[]> {
+// The leads from one search ("Zoek nieuwe bedrijven"): this week's list on the Vandaag screen.
+export async function searchLeads(db: SupabaseClient, agencyId: string, runId: string | null): Promise<TodayLead[]> {
+  if (!runId) return [];
   const { data } = await db
     .from("leads")
     .select("id, score, reason, signal_ids, feedback, company:companies(name, municipality, website_domain), stored:lead_scores!leads_score_id_fkey(components)")
     .eq("agency_id", agencyId)
-    .eq("shortlisted_on", amsterdamToday())
+    .eq("discovery_run_id", runId)
     .order("score", { ascending: false })
     .limit(50);
   const rows = (data ?? []) as unknown as {

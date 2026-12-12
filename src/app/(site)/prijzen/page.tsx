@@ -10,14 +10,14 @@ export const metadata = {
 const yes = <Check aria-label="Ja" />;
 const ROWS: [string, React.ReactNode, React.ReactNode][] = [
   ["Gebruikers", "1", "5"],
-  ["Nieuwe leads per maand", "100", "500"],
+  ["Nieuwe bedrijven per week", "10", "15"],
   ["Bedrijven volgen met veranderingen", "50", "500"],
   ["Websitechecks in je huisstijl", "20 per maand", "Onbeperkt (redelijk gebruik)"],
   ["Regio", "1 provincie", "Heel Nederland"],
   ["AI-berichten", "50 per maand", "Onbeperkt (redelijk gebruik)"],
   ["Aanbestedingen (TenderNed)", "—", yes],
   ["Win-inzichten", "Basis", "Volledig"],
-  ["Dagelijkse lijst in app en mail", yes, yes],
+  ["Wekelijkse zoekronde met controle op KVK-nummer en adres", yes, yes],
   ["Pijplijn en wintracking", yes, yes],
 ];
 
@@ -26,7 +26,7 @@ const FAQ = [
   ["Hoe betaal ik?", "Met iDEAL of creditcard, via Mollie. Kies je voor een jaar, dan krijg je 2 maanden cadeau."],
   ["Wat telt als een nieuwe lead?", "Een bedrijf dat Seinlo voor het eerst op je lijst zet, met een score, een reden en een link naar de bron."],
   ["Stuurt Seinlo berichten namens mij?", "Nee. Seinlo schrijft een voorstel, jij past het aan en verstuurt het zelf. Geen massamail en geen LinkedIn-automatisering."],
-  ["Waar komen de gegevens vandaan?", "Uit openbare bronnen: OpenStreetMap, het adressenregister van de overheid (PDOK), websites van bedrijven, vacatures en TenderNed. Bij elk gegeven staat de bron."],
+  ["Waar komen de gegevens vandaan?", "Seinlo zoekt op het web naar bedrijfswebsites en leest daarna de website van het bedrijf zelf: KVK-nummer, adres, diensten en vacatures. Het adres wordt gecontroleerd bij het adressenregister van de overheid (PDOK). Bij elk gegeven staat de bron."],
   ["Wat gebeurt er met mijn gewonnen deals?", "Die gebruikt Seinlo alleen anoniem en gebundeld om de scores te verbeteren. Niemand ziet welk bureau welke klant won."],
   ["Kan ik later van Freelancer naar Bureau?", "Ja, je kunt overstappen wanneer je meer leads, collega’s of heel Nederland nodig hebt."],
 ];

@@ -1,4 +1,4 @@
-// Company facts: the one shape every data source is translated into before it is stored.
+// Company facts: the one shape every source (now: the company's own website) is translated into before it is stored.
 // Pure code (no server imports) so it can be tested on its own.
 import { z } from "zod";
 
@@ -9,14 +9,13 @@ export const PROVINCE_NAMES = [
 
 const optional = <T extends z.ZodTypeAny>(s: T) => s.nullable().optional();
 
-export const IDENTIFIER_KINDS = ["domain", "osm", "kvk", "lei", "tenderned"] as const;
+export const IDENTIFIER_KINDS = ["domain", "kvk", "lei", "tenderned"] as const;
 export type IdentifierKind = (typeof IDENTIFIER_KINDS)[number];
 
 // Formats per kind. A KVK number is only ever one a company shows itself (on its website); Seinlo
 // does not fetch anything from KVK.
 const IDENTIFIER_FORMATS: Record<IdentifierKind, RegExp> = {
   domain: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/,
-  osm: /^(node|way|relation)\/[0-9]{1,15}$/,
   kvk: /^[0-9]{8}$/,
   lei: /^[A-Z0-9]{20}$/,
   tenderned: /^[A-Za-z0-9._-]{1,100}$/,

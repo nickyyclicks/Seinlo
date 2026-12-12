@@ -3,7 +3,9 @@ import { PROFILE_COLUMNS, profileFromRow } from "@/lib/agency-profile";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { joinNl } from "@/components/SearchSentence";
-import { pipelineCounts, todaysLeads } from "@/lib/dashboard";
+import { pipelineCounts, searchLeads } from "@/lib/dashboard";
+import { searchState, type SearchState } from "@/lib/discovery/status";
+import { PLANS } from "@/lib/plans";
 import { TodayView } from "./TodayView";
 
 
@@ -21,12 +23,16 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const justOnboarded = (await searchParams).welkom === "1";
   const { greeting, date } = now();
 
+  const search: SearchState = agency
+    ? await searchState(supabase, agency.id)
+    : { running: false, lastFound: null, lastProblem: null, nextAt: null, triesLeft: 0 };
   const [leads, pipeline] = agency
-    ? await Promise.all([todaysLeads(supabase, agency.id), pipelineCounts(supabase, agency.id)])
+    ? await Promise.all([searchLeads(supabase, agency.id, search.lastFound?.id ?? null), pipelineCounts(supabase, agency.id)])
     : [[], { new: 0, contacted: 0, meeting: 0, won: 0, wonCents: 0 }];
+  const perSearch = PLANS.find((p) => p.id === (agency?.plan === "agency" ? "agency" : "freelancer"))!.limits.leadsPerSearch;
   const region = profile.whole_country ? "heel Nederland" : joinNl(profile.provinces);
 
-  return <TodayView {...{ date, greeting, firstName, justOnboarded, leads, pipeline, region, profile }} />;
+  return <TodayView {...{ date, greeting, firstName, justOnboarded, leads, pipeline, region, profile, search, perSearch }} />;
 }
 
 function now() {

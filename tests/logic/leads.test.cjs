@@ -25,7 +25,7 @@ ok(L.filterHref("/app/leads", L.parseFilters({})) === "/app/leads" && L.filterHr
 const tl = L.buildTimeline({
   leadCreatedAt: "2026-12-05T08:00:00Z",
   signals: [{ id: "s", type: "speed", summary: "Site traag.", confidence: 0.8, sourceName: "Website", sourceUrl: "https://x.nl", detectedAt: "2026-12-04T08:00:00Z", lastSeenAt: "2026-12-10T08:00:00Z", resolvedAt: "2026-12-11T08:00:00Z", evidence: [] }],
-  changes: [{ field: "size_band", oldValue: "zzp", newValue: "klein", changedAt: "2026-11-01T08:00:00Z", source: "website" }, { field: "latitude", oldValue: 53.1, newValue: 53.10001, changedAt: "2026-11-02T08:00:00Z", source: "osm" }, { field: "city", oldValue: "Haren", newValue: "Groningen", changedAt: "2026-10-01T08:00:00Z", source: "osm" }],
+  changes: [{ field: "size_band", oldValue: "zzp", newValue: "klein", changedAt: "2026-11-01T08:00:00Z", source: "website" }, { field: "latitude", oldValue: 53.1, newValue: 53.10001, changedAt: "2026-11-02T08:00:00Z", source: "pdok" }, { field: "city", oldValue: "Haren", newValue: "Groningen", changedAt: "2026-10-01T08:00:00Z", source: "pdok" }],
   events: [{ kind: "status", from: "new", to: "contacted", at: "2026-12-06T08:00:00Z", who: "u1" }, { kind: "deal", from: null, to: "250000", at: "2026-12-07T08:00:00Z", who: "u2" }, { kind: "assigned", from: null, to: "u2", at: "2026-12-06T09:00:00Z", who: "u1" }],
   people: { u1: "jij", u2: "Sam" },
 });
@@ -33,7 +33,7 @@ console.log(tl.map((t) => `   ${t.at.slice(0, 10)} ${t.text}`).join("\n"));
 ok(tl.map((t) => t.at).join() === [...tl.map((t) => t.at)].sort().reverse().join(), "timeline newest first");
 ok(tl.some((t) => t.text === "Van Nieuw naar Benaderd (jij).") && tl.some((t) => t.text.includes("Opgepakt door Sam, toegewezen door jij")), "status and assignment written in Dutch with who did it");
 ok(tl.some((t) => t.text.startsWith("Opdrachtwaarde") && t.text.includes("2.500")), "deal value in euros");
-ok(tl.some((t) => t.text === "Grootte: zzp werd klein (bron: Website van het bedrijf).") && tl.some((t) => t.text === "Plaats: Haren werd Groningen (bron: OpenStreetMap)."), "changes with their source, in plain words");
+ok(tl.some((t) => t.text === "Grootte: zzp werd klein (bron: Website van het bedrijf).") && tl.some((t) => t.text === "Plaats: Haren werd Groningen (bron: PDOK)."), "changes with their source, in plain words");
 ok(!tl.some((t) => t.text.startsWith("latitude")), "tiny map-point moves stay out of the timeline");
 ok(tl.some((t) => t.kind === "resolved") && tl.at(-1).text.includes("Haren werd Groningen"), "solved signals shown, oldest at the bottom");
 const now = new Date("2026-12-11T12:00:00Z");

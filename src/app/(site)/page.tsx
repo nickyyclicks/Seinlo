@@ -29,7 +29,7 @@ export default function HomePage() {
           <div>
             <h1 className="sn-display-xl">Je volgende klant gaf vandaag een signaal.</h1>
             <p className="sn-lead-text sn-muted" style={{ marginTop: "var(--space-5)" }}>
-              Seinlo kijkt elke dag naar Nederlandse bedrijven en vertelt je welke nu marketinghulp nodig hebben,
+              Seinlo zoekt elke week Nederlandse bedrijven en vertelt je welke nu marketinghulp nodig hebben,
               waarom, en wat je als eerste zegt.
             </p>
             <div className="sn-hero__actions">
@@ -65,7 +65,7 @@ export default function HomePage() {
       {/* Three steps, each its own colour block */}
       <section className="sn-wrap sn-site-section" style={{ paddingTop: 0 }}>
         <div className="sn-intro">
-          <p className="sn-kicker">Elke ochtend</p>
+          <p className="sn-kicker">Elke week</p>
           <h2 className="sn-display-l">Van signaal naar gesprek in drie stappen</h2>
           <p className="sn-body sn-muted">Geen uren zoeken meer. Seinlo doet het speurwerk, jij voert het gesprek.</p>
         </div>
@@ -73,7 +73,7 @@ export default function HomePage() {
           <article className="sn-feature sn-block--signal">
             <span className="sn-feature__num">1</span>
             <h3 className="sn-feature__title">Seinlo ziet het signaal</h3>
-            <p className="sn-body sn-muted">Elke dag vacatures, websiteproblemen, slechte vindbaarheid, groei en aanbestedingen in jouw regio.</p>
+            <p className="sn-body sn-muted">Vacatures, websiteproblemen, slechte vindbaarheid, groei en aanbestedingen in jouw regio.</p>
             <div className="sn-feature__mock" aria-hidden="true">
               <div className="sn-chips">
                 <SignalBadge type="job" />
@@ -130,7 +130,7 @@ export default function HomePage() {
                 </li>
                 <li className="sn-timeline__item sn-timeline__item--change">
                   <span className="sn-timeline__dot" />
-                  <div><span className="sn-timeline__when">September</span><p className="sn-timeline__what">Tweede vestiging verschijnt op de kaart</p></div>
+                  <div><span className="sn-timeline__when">September</span><p className="sn-timeline__what">Tweede vestiging verschijnt op de website</p></div>
                 </li>
                 <li className="sn-timeline__item sn-timeline__item--now">
                   <span className="sn-timeline__dot" />
@@ -158,7 +158,7 @@ export default function HomePage() {
           ))}
           <article className="sn-feature sn-block--surface">
             <h3 className="sn-feature__title">Elk signaal met bron</h3>
-            <p className="sn-body sn-muted">Je ziet altijd waar een signaal vandaan komt: de website zelf, een vacature, een aanbesteding of openbare kaartgegevens.</p>
+            <p className="sn-body sn-muted">Je ziet altijd waar een signaal vandaan komt: de website zelf, een vacature, een aanbesteding of het adressenregister van de overheid.</p>
             <More href="/signalen">Meer over signalen</More>
           </article>
         </div>

@@ -1,6 +1,6 @@
 # Seinlo
 
-Seinlo is an AI tool for Dutch marketing agencies and freelancers. Every morning it shows which local companies need marketing help right now (marketing vacancies, slow websites, growth, tenders), explains why, and drafts a personal Dutch first message and a branded website check.
+Seinlo is an AI tool for Dutch marketing agencies and freelancers. Once a week, at the press of a button, it finds local companies that need marketing help right now (marketing vacancies, slow websites, growth, tenders), explains why, and drafts a personal Dutch first message and a branded website check.
 
 ## Stack
 

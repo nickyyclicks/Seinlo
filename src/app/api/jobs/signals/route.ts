@@ -3,7 +3,9 @@ import { z } from "zod";
 import { jobAuthorised } from "@/lib/job-auth";
 import { runSignalDetection } from "@/lib/signals/engine";
 
-// Runs signal detection on a batch of companies (website checks, SEO, vacancies, growth).
+// Runs signal detection on a batch of companies (website checks, SEO, vacancies, growth). Not scheduled:
+// Seinlo checks websites when an agency searches or presses "Controleer website opnieuw". This route is
+// for checking by hand and needs CRON_SECRET.
 // Body (all optional): { "max": 25, "refreshDays": 7, "companyIds": [...], "force": false, "includeTest": false }
 
 export const dynamic = "force-dynamic";

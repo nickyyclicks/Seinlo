@@ -13,9 +13,9 @@ const TLS_CODES = new Set([
   "SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "CERT_NOT_YET_VALID", "ERR_SSL_WRONG_VERSION_NUMBER", "EPROTO",
 ]);
 
-type Followed = { res: RawResponse; url: URL; redirects: number; ms: number };
+export type Followed = { res: RawResponse; url: URL; redirects: number; ms: number };
 
-async function follow(start: URL, accept?: string, max = 5): Promise<Followed> {
+export async function follow(start: URL, accept?: string, max = 5): Promise<Followed> {
   const t0 = Date.now();
   let url = start;
   for (let i = 0; i <= max; i++) {
